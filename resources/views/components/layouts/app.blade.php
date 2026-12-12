@@ -39,7 +39,7 @@
             <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-3 text-xs text-slate-500 flex flex-col sm:flex-row gap-1 sm:gap-3 sm:justify-between">
                 <span>{{ config('lodgely.brand.name') }} — {{ config('lodgely.brand.tagline') }}</span>
                 <span class="inline-flex items-center gap-2">
-                    <span>{{ __('Open source · GPL-3.0') }}</span>
+                    <span>{{ __('Source available · PolyForm Noncommercial') }}</span>
                     <span class="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
                     <span class="font-mono tabular-nums">v{{ config('lodgely.version') }}</span>
                     @if(config('lodgely.brand.github_url'))

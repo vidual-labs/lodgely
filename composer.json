@@ -1,10 +1,10 @@
 {
     "name": "lodgely/lodgely",
     "type": "project",
-    "version": "0.62.1",
-    "description": "lodgely - an open-source lead intake hub. Collects, unifies and reviews leads from CSV, email, webhooks and manual sources.",
-    "keywords": ["lodgely", "leads", "intake", "laravel", "livewire", "open-source"],
-    "license": "GPL-3.0-only",
+    "version": "0.63.0",
+    "description": "lodgely - a self-hosted, source-available lead intake hub. Collects, unifies and reviews leads from CSV, email, webhooks and manual sources.",
+    "keywords": ["lodgely", "leads", "intake", "laravel", "livewire", "self-hosted"],
+    "license": "PolyForm-Noncommercial-1.0.0",
     "require": {
         "php": "^8.4",
         "bacon/bacon-qr-code": "^3.0",

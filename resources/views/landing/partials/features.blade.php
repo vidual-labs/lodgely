@@ -240,7 +240,7 @@
             <ul class="feat-list reveal" style="--d: 240ms">
                 <li>Retention dates honored on every intake path</li>
                 <li>Audit log for status, outreach, notes and exports</li>
-                <li>GPL-3.0, Docker-first, no telemetry</li>
+                <li>Source available, Docker-first, no telemetry</li>
             </ul>
         </div>
 

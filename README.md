@@ -6,11 +6,11 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="License: GPL-3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue.svg" alt="License: PolyForm Noncommercial 1.0.0"></a>
   <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.4+">
   <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12">
   <img src="https://img.shields.io/badge/Livewire-3.x-FB70A9?logo=livewire&logoColor=white" alt="Livewire 3">
-  <img src="https://img.shields.io/badge/version-0.62.1-6366F1" alt="Version 0.62.1">
+  <img src="https://img.shields.io/badge/version-0.63.0-6366F1" alt="Version 0.63.0">
   <a href="https://github.com/vidual-labs/lodgely/stargazers"><img src="https://img.shields.io/github/stars/vidual-labs/lodgely?style=social" alt="GitHub Stars"></a>
 </p>
 
@@ -24,7 +24,7 @@
 
 # lodgely
 
-**lodgely** is a lightweight, open-source **lead intake hub** for small teams.
+**lodgely** is a lightweight, self-hosted **lead intake hub** for small teams.
 It collects leads from CSV files, email (mock and real IMAP), webhook, Google Sheets fetch,
 Meta Lead Ads (API), OpenFlow forms, and manual entry, normalizes them into a single schema, and gives reviewers a
 clean inbox to prioritize, deduplicate and forward.
@@ -504,11 +504,22 @@ that you do **not** use lodgely to run lead intake for clients in:
 - **Internal-combustion / fossil-fuel passenger vehicles** — electric
   vehicles, bicycles and public transit are explicitly fine.
 
-This is a request from the maintainers, not a legal restriction (lodgely
-remains GPL-3.0). See the preamble in `LICENSE` for the full statement.
+This is a request from the maintainers, not a legal restriction and not
+part of the license terms. See the preamble in `LICENSE` for the full statement.
 
 ---
 
 ## License
 
-GPL-3.0 — see `LICENSE`.
+lodgely is source available under the
+[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
+— see `LICENSE`. You may run, study, change and share it for any noncommercial
+purpose, including personal use, research, and use by charities, schools and
+public bodies.
+
+**Commercial use needs a license from vidual.** That includes running lodgely
+for a business, agency or client work. Get in touch at
+[vidual.org](https://vidual.org).
+
+Releases up to and including v0.62.1 were published under GPL-3.0 and remain
+available under those terms.
