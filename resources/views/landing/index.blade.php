@@ -58,7 +58,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>lodgely — the open-source lead intake hub</title>
+    <title>lodgely — the self-hosted lead intake hub</title>
     <meta name="description" content="Self-hosted lead intake for technical marketers: Meta Lead Ads, Google Sheets, webhooks, IMAP, CSV and OpenFlow in one deduplicated, GDPR-aware inbox — with ad-spend reporting and client portals.">
     <meta name="theme-color" content="#050507">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -116,7 +116,7 @@
             <div class="glow glow-c"></div>
         </div>
         <div class="hero-inner">
-            <span class="eyebrow"><span class="dot"></span>Open source · Self-hosted</span>
+            <span class="eyebrow"><span class="dot"></span>Source available · Self-hosted</span>
             <h1 aria-label="Every lead. One inbox. Your server.">
                 @php $w = 0; @endphp
                 @foreach ([['Every', 'lead.'], ['One', 'inbox.'], ['Your', 'server.']] as $n => $line)
@@ -355,7 +355,7 @@
             <a href="{{ $vidual }}" target="_blank" rel="noopener" class="by reveal"><b>vidual</b> lodgely is built &amp; maintained by vidual</a>
             <h2 class="reveal" style="--d: 80ms">Get the most<br><span class="grad">out of lodgely.</span></h2>
             <p class="lead-text reveal" style="--d: 160ms">
-                Open source means you can run it yourself. When you’d rather not, the team behind lodgely
+                The source is open, so you can run it yourself. When you’d rather not, the team behind lodgely
                 sets it up, connects your ad accounts and lead sources, builds custom adapters and keeps it
                 running — so your people work leads, not infrastructure.
             </p>
@@ -372,6 +372,10 @@
                 <div><strong>Custom lead sources</strong><span>New adapters for the form tools and portals you actually use.</span></div>
                 <div><strong>Onboarding</strong><span>Operators and clients trained on the inbox and their reports.</span></div>
             </div>
+            <p class="license-note reveal" style="--d: 400ms">
+                Free for noncommercial use. Commercial use needs a license from
+                <a href="{{ $vidual }}" target="_blank" rel="noopener">vidual</a>.
+            </p>
         </div>
     </section>
 
@@ -380,7 +384,7 @@
         <div class="pad-sm foot">
             <div>
                 <a href="#top" class="brand" aria-label="lodgely" style="color: var(--text);"><x-brand-logo height="26px" /></a>
-                <p class="tag">{{ config('lodgely.brand.tagline') }} The open-source lead intake hub for agencies and in-house marketing teams.</p>
+                <p class="tag">{{ config('lodgely.brand.tagline') }} The self-hosted lead intake hub for agencies and in-house marketing teams.</p>
             </div>
             <div>
                 <h4>Product</h4>
@@ -392,12 +396,12 @@
                 </ul>
             </div>
             <div>
-                <h4>Open source</h4>
+                <h4>Source</h4>
                 <ul>
                     <li><a href="{{ $github }}" target="_blank" rel="noopener">GitHub</a></li>
                     <li><a href="{{ $github }}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
                     <li><a href="{{ $github }}/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a></li>
-                    <li><a href="{{ $github }}/blob/main/LICENSE" target="_blank" rel="noopener">License (GPL-3.0)</a></li>
+                    <li><a href="{{ $github }}/blob/main/LICENSE" target="_blank" rel="noopener">License (PolyForm Noncommercial)</a></li>
                 </ul>
             </div>
             <div>
@@ -405,12 +409,13 @@
                 <ul>
                     <li><a href="{{ $vidual }}" target="_blank" rel="noopener">vidual.org</a></li>
                     <li><a href="{{ $vidual }}" target="_blank" rel="noopener">Setup &amp; integrations</a></li>
+                    <li><a href="{{ $vidual }}" target="_blank" rel="noopener">Commercial license</a></li>
                     <li><a href="{{ $github }}/issues" target="_blank" rel="noopener">Issues</a></li>
                 </ul>
             </div>
         </div>
         <div class="sec legal">
-            <span>© {{ date('Y') }} <a href="{{ $vidual }}" target="_blank" rel="noopener">vidual</a> · GPL-3.0</span>
+            <span>© {{ date('Y') }} <a href="{{ $vidual }}" target="_blank" rel="noopener">vidual</a> · PolyForm Noncommercial</span>
             <span>lodgely</span>
         </div>
     </footer>

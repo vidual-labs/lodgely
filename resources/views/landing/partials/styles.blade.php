@@ -615,6 +615,9 @@
     .offer div:last-child { border-right: 0; }
     .offer strong { display: block; font-weight: 500; font-size: 15px; }
     .offer span { display: block; margin-top: 6px; font-size: 13px; color: var(--dim); }
+    .license-note { margin-top: 28px; font-size: 13px; color: var(--muted); }
+    .license-note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+    .license-note a:hover { text-decoration-color: currentColor; }
 
     /* ── Footer ── */
     .foot { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }

@@ -8,6 +8,14 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Changed
 
+- **lodgely is now licensed under the PolyForm Noncommercial License 1.0.0**
+  instead of GPL-3.0. Noncommercial use stays free; commercial use needs a
+  license from vidual (vidual.org). The non-binding ethical use statement
+  stays as a preamble in `LICENSE`, outside the license terms. Releases up to
+  and including v0.62.1 remain available under GPL-3.0. The README, the app
+  footer, the landing page and `composer.json` now say "source available"
+  instead of "open source", and the landing page has a commercial-license
+  note and footer link.
 - **The CSV export now includes all lead data.** Every custom form question
   (the lead panel's *Custom questions*, such as company name, zip code or
   city) gets its own column, named after the question, and the export also

@@ -29,8 +29,9 @@ return [
     'brand' => [
         'name' => env('LODGELY_BRAND_NAME', 'lodgely'),
         'tagline' => env('LODGELY_BRAND_TAGLINE', 'Lead intake, unified.'),
-        // Hardcoded on purpose: lodgely is GPL-3.0, and the footer link to the
-        // upstream source repository is part of preserving attribution. Forks may
+        // Hardcoded on purpose: the footer link to the upstream source
+        // repository is part of preserving attribution (the license's
+        // Required Notice). Forks may
         // edit this value in their own copy, but it must not be a deploy-time toggle.
         'github_url' => 'https://github.com/vidual-labs/lodgely',
         // The team behind lodgely, linked from the public landing page for
