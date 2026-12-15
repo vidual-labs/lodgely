@@ -21,6 +21,11 @@ use Livewire\Attributes\On;
  * Relies on {@see WithLeadFilters::applyFilters()} / {@see WithLeadFilters::applySort()}
  * for the "select all on page" query, and reacts to the
  * `inbox-filters-cleared` event so selections do not survive a filter reset.
+ *
+ * A selection only ever covers the page on screen: changing page clears it
+ * (see updatingPaginators()), so a bulk edit can never hit rows the user is
+ * no longer looking at. After a bulk edit or delete that empties the current
+ * page, the inbox moves back to the last page that still has rows.
  */
 trait WithBulkLeadActions
 {
@@ -32,6 +37,17 @@ trait WithBulkLeadActions
 
     #[On('inbox-filters-cleared')]
     public function clearBulkSelectionOnFiltersCleared(): void
+    {
+        $this->bulkSelected = [];
+    }
+
+    /**
+     * Livewire calls this before every page change (next/previous/goto and
+     * resetPage()). A selection made on another page must not travel along:
+     * the bar would count rows that are off screen, and a bulk edit would
+     * change them unseen.
+     */
+    public function updatingPaginators(mixed $page, string $pageName): void
     {
         $this->bulkSelected = [];
     }
@@ -50,9 +66,26 @@ trait WithBulkLeadActions
             ->map(fn ($id) => (string) $id)
             ->all();
 
-        $this->bulkSelected = (count($this->bulkSelected) === count($pageIds) && count($pageIds) > 0)
-            ? []
-            : $pageIds;
+        $allOnPageSelected = $pageIds !== [] && array_diff($pageIds, $this->bulkSelected) === [];
+
+        $this->bulkSelected = $allOnPageSelected ? [] : $pageIds;
+    }
+
+    /**
+     * After a bulk edit or delete the rows on this page may no longer match
+     * the filters (e.g. status=new, page 2, all set to Reviewed). Staying put
+     * would show "No leads match" while matching leads sit on earlier pages,
+     * so move to the last page that still has rows.
+     */
+    private function moveOffEmptyPageAfterBulkChange(): void
+    {
+        $perPage = max(1, (int) config('lodgely.pagination.per_page'));
+        $total = $this->applyFilters(Lead::query()->visibleTo(auth()->user()))->count();
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        if ($this->getPage() > $lastPage) {
+            $this->setPage($lastPage);
+        }
     }
 
     public function clearBulkSelection(): void
@@ -94,6 +127,7 @@ trait WithBulkLeadActions
         $count = $leads->count();
         $this->bulkSelected = [];
         $this->bulkStatusValue = '';
+        $this->moveOffEmptyPageAfterBulkChange();
         $this->dispatch('toast', message: trans_choice(':count lead updated.|:count leads updated.', $count, ['count' => $count]));
     }
 
@@ -128,6 +162,7 @@ trait WithBulkLeadActions
         $count = $leads->count();
         $this->bulkSelected = [];
         $this->bulkPriorityValue = '';
+        $this->moveOffEmptyPageAfterBulkChange();
         $this->dispatch('toast', message: trans_choice(':count lead updated.|:count leads updated.', $count, ['count' => $count]));
     }
 
@@ -152,6 +187,7 @@ trait WithBulkLeadActions
         $this->bulkSelected = [];
         $this->bulkStatusValue = '';
         $this->bulkPriorityValue = '';
+        $this->moveOffEmptyPageAfterBulkChange();
         $this->dispatch('toast', message: trans_choice(':count lead deleted.|:count leads deleted.', $count, ['count' => $count]));
     }
 }

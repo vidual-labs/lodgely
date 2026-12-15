@@ -63,6 +63,18 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **An inbox bulk selection no longer carries over to another page.**
+  Changing page now clears the selection, so a bulk status, priority or
+  delete only ever applies to rows on screen. Before, after selecting all
+  on page 1 and moving to page 2, the bar still counted the page-1 leads,
+  the header checkbox looked fully checked, clicking it cleared everything
+  instead of selecting page 2, and a bulk edit changed leads no longer on
+  screen.
+- **A bulk edit no longer leaves you on an empty inbox page.** When a bulk
+  status, priority or delete removes the last rows of the current page
+  from the active filters, the inbox moves back to the last page that
+  still has leads instead of showing "No leads match these filters yet."
+
 - **Report emails are no longer sent twice when the job retries.** The
   send job now records each recipient once their mail is handed to the
   mailer (new `mailed_user_ids` column on `client_report_email_sends`), and
