@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Imports;
 
+use App\Domain\Leads\Services\ImportLeadRemover;
 use App\Http\Controllers\Controller;
 use App\Models\Import;
-use App\Models\Lead;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -19,14 +19,14 @@ use Illuminate\Http\Request;
 class MetaLeadsImportController extends Controller
 {
     /** Delete a single Meta Lead Ads import and the leads it created. */
-    public function destroy(Request $request, Import $import): RedirectResponse
+    public function destroy(Request $request, Import $import, ImportLeadRemover $remover): RedirectResponse
     {
         abort_unless($request->user()?->isOperator(), 403);
         abort_unless($import->source === 'meta_leads', 404);
 
-        // Force-delete (not soft-delete) so re-fetching the same forms creates
-        // genuinely fresh leads without ghost duplicate matches.
-        $deleted = $import->leads()->forceDelete();
+        // Soft-delete with the external_id cleared: the audit trail and
+        // vigilo's tombstones survive, and a re-fetch still rebuilds them.
+        $deleted = $remover->removeForImport($import);
         $import->delete();
 
         return redirect()
@@ -35,21 +35,17 @@ class MetaLeadsImportController extends Controller
     }
 
     /**
-     * Wipe the whole Meta Lead Ads backlog: force-delete every meta_leads lead
+     * Wipe the whole Meta Lead Ads backlog: soft-delete every meta_leads lead
      * (including copies whose import_id was nulled) and every import. The next
      * idempotent scheduled fetch rebuilds one clean copy per Meta lead.
      */
-    public function destroyAll(Request $request): RedirectResponse
+    public function destroyAll(Request $request, ImportLeadRemover $remover): RedirectResponse
     {
         abort_unless($request->user()?->isOperator(), 403);
 
         $importIds = Import::where('source', 'meta_leads')->pluck('id');
 
-        $deletedLeads = Lead::withTrashed()
-            ->where(function ($q) use ($importIds) {
-                $q->whereIn('import_id', $importIds)->orWhere('source', 'meta_leads');
-            })
-            ->forceDelete();
+        $deletedLeads = $remover->removeForSource('meta_leads', $importIds);
 
         $deletedImports = Import::where('source', 'meta_leads')->delete();
 

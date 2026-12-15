@@ -6,6 +6,7 @@ use App\Domain\Leads\Services\ImportRunner;
 use App\Importers\GoogleSheets\GoogleSheetsClient;
 use App\Importers\GoogleSheets\GoogleSheetsLeadSource;
 use App\Models\GoogleSheetSource;
+use App\Domain\Leads\Services\ImportLeadRemover;
 use App\Models\Import;
 use App\Models\Tenant;
 use Illuminate\Contracts\View\View;
@@ -251,14 +252,14 @@ class GoogleSheetsImportPage extends Component
         $this->dispatch('toast', message: __('Sheet source deleted.'), type: 'success');
     }
 
-    public function deleteImport(int $id): void
+    public function deleteImport(int $id, ImportLeadRemover $remover): void
     {
         abort_unless(auth()->user()?->isOperator(), 403);
 
         $import = Import::where('source', 'google_sheets')->findOrFail($id);
-        // Force-delete (not soft-delete) so reimporting the same sheet
-        // creates genuinely fresh leads without ghost duplicates.
-        $deleted = $import->leads()->forceDelete();
+        // Soft-delete with the external_id cleared: the audit trail and
+        // vigilo's tombstones survive, and a re-fetch still rebuilds them.
+        $deleted = $remover->removeForImport($import);
         $import->delete();
 
         $this->dispatch('toast', message: __('Import deleted — :count leads removed.', ['count' => $deleted]), type: 'success');

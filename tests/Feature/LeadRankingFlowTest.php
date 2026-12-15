@@ -18,7 +18,9 @@ use App\Models\LeadEvent;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Support\Audit\AuditLogger;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\FakeLlmProvider;
 use Tests\TestCase;
 
@@ -217,4 +219,44 @@ class LeadRankingFlowTest extends TestCase
         $this->assertSame(LeadPriority::High, $lead->fresh()->priority);
         $this->assertSame(PrioritySource::Ai, $lead->fresh()->priority_source);
     }
+
+    public function test_priority_a_person_sets_while_the_ranking_is_queued_is_kept(): void
+    {
+        $this->bootstrap();
+        $lead = $this->lead();
+
+        Queue::fake();
+        $summary = app(LeadRanker::class)->request($lead);
+
+        // A person changes the priority before the queued job runs.
+        $lead->priority = LeadPriority::Low;
+        $lead->priority_source = PrioritySource::User;
+        $lead->save();
+        app(AuditLogger::class)->record($lead, 'lead.priority_changed', ['from' => 'medium', 'to' => 'low']);
+
+        app(LeadRanker::class)->execute($summary->fresh());
+
+        $lead->refresh();
+        $this->assertSame(LeadPriority::Low, $lead->priority);
+        $this->assertSame(PrioritySource::User, $lead->priority_source);
+        $this->assertNull($lead->ai_ranked_at);
+        $this->assertSame(AiSummaryStatus::Failed, $summary->fresh()->status);
+        $this->assertSame(0, LeadEvent::where('lead_id', $lead->id)->where('type', 'lead.ai_ranked')->count());
+    }
+
+    public function test_forced_rerun_on_an_already_human_prioritised_lead_still_applies(): void
+    {
+        $op = $this->bootstrap();
+        $lead = $this->lead(['priority' => 'low']);
+        $lead->priority_source = PrioritySource::User;
+        $lead->save();
+        app(AuditLogger::class)->record($lead, 'lead.priority_changed', ['from' => 'medium', 'to' => 'low']);
+        LeadEvent::where('lead_id', $lead->id)->update(['created_at' => now()->subMinute()]);
+
+        app(LeadRanker::class)->request($lead, $op, force: true);
+
+        $this->assertSame(LeadPriority::High, $lead->fresh()->priority);
+        $this->assertSame(PrioritySource::Ai, $lead->fresh()->priority_source);
+    }
 }
+

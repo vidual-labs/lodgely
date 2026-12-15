@@ -67,11 +67,13 @@ class ImapLeadSource implements LeadSource
                 continue;
             }
 
-            [$fromEmail, $fromName] = $this->parseFrom($headerInfo);
+            $from    = $this->parseAddress($headerInfo->from[0] ?? null);
+            $replyTo = $this->parseAddress($headerInfo->reply_to[0] ?? null);
             $subject = isset($headerInfo->subject) ? imap_utf8($headerInfo->subject) : null;
 
             $bodyData = $this->fetchBody($conn, $num);
             $parsed   = $parser->parse($bodyData['text'], $bodyData['is_html']);
+            [$email, $headerName] = self::resolveContact($parsed['email'], $from, $replyTo);
 
             // Mark read immediately — even if ingestor later rejects, we don't
             // want to re-process the same email on the next pull.
@@ -81,8 +83,8 @@ class ImapLeadSource implements LeadSource
                 source: $this->key(),
                 clientName: $defaultClient,
                 campaignName: $defaultCampaign ?? $subject,
-                fullName: $parsed['name'] ?? $fromName,
-                email: $fromEmail,
+                fullName: $parsed['name'] ?? $headerName,
+                email: $email,
                 phone: $parsed['phone'],
                 message: $parsed['message'],
                 rawPayload: [
@@ -193,21 +195,46 @@ class ImapLeadSource implements LeadSource
         };
     }
 
-    /** @return array{string|null, string|null} [email, name] */
-    private function parseFrom(object $headerInfo): array
+    /**
+     * Pick the lead's email address. Contact-form notifications are usually
+     * sent from one shared no-reply address, so taking From would make every
+     * lead after the first a duplicate of it. Order: an address written in
+     * the body, then Reply-To, then From.
+     *
+     * The name only comes from a header whose address is the chosen one;
+     * a sender name like "WordPress" must not become the lead's name.
+     *
+     * @param  array{0: ?string, 1: ?string}  $from     [email, name]
+     * @param  array{0: ?string, 1: ?string}  $replyTo  [email, name]
+     * @return array{0: ?string, 1: ?string}            [email, name]
+     */
+    public static function resolveContact(?string $bodyEmail, array $from, array $replyTo): array
     {
-        $from = $headerInfo->from[0] ?? null;
+        $email = $bodyEmail ?? $replyTo[0] ?? $from[0];
 
-        if ($from === null) {
+        $name = match (true) {
+            $email === null        => null,
+            $email === $replyTo[0] => $replyTo[1],
+            $email === $from[0]    => $from[1],
+            default                => null,
+        };
+
+        return [$email, $name];
+    }
+
+    /** @return array{0: ?string, 1: ?string} [email, name] */
+    private function parseAddress(?object $address): array
+    {
+        if ($address === null) {
             return [null, null];
         }
 
-        $email = isset($from->mailbox, $from->host)
-            ? strtolower($from->mailbox . '@' . $from->host)
+        $email = isset($address->mailbox, $address->host)
+            ? strtolower($address->mailbox . '@' . $address->host)
             : null;
 
-        $name = isset($from->personal) && $from->personal !== ''
-            ? imap_utf8($from->personal)
+        $name = isset($address->personal) && $address->personal !== ''
+            ? imap_utf8($address->personal)
             : null;
 
         return [$email, $name];

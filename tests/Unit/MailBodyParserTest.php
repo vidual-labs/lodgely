@@ -114,4 +114,28 @@ class MailBodyParserTest extends TestCase
 
         $this->assertSame('07911 123456', $result['phone']);
     }
+
+    public function test_parses_the_email_written_in_the_body(): void
+    {
+        $result = $this->parser->parse("Name: Jane Doe\nE-Mail: <Jane.Doe@Example.com>\nMessage: Hi");
+
+        $this->assertSame('jane.doe@example.com', $result['email']);
+        $this->assertSame('Jane Doe', $result['name']);
+    }
+
+    public function test_ignores_an_invalid_email_value(): void
+    {
+        $result = $this->parser->parse("Email: not an address\nMessage: Hi");
+
+        $this->assertNull($result['email']);
+        $this->assertSame('Hi', $result['message']);
+    }
+
+    public function test_unstructured_body_has_no_email(): void
+    {
+        $result = $this->parser->parse('Please call me back tomorrow.');
+
+        $this->assertNull($result['email']);
+        $this->assertSame('Please call me back tomorrow.', $result['message']);
+    }
 }

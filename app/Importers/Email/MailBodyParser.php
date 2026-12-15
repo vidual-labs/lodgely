@@ -6,7 +6,7 @@ namespace App\Importers\Email;
  * Extracts structured lead fields from a raw email body.
  *
  * Handles two layouts:
- *   1. Labeled fields — "Name: John Doe\nPhone: +44…\nMessage: …"
+ *   1. Labeled fields — "Name: John Doe\nEmail: …\nPhone: +44…\nMessage: …"
  *      Common output from Contact Form 7, Gravity Forms, Typeform, etc.
  *   2. Unstructured prose — the whole body becomes the lead message.
  *
@@ -17,6 +17,11 @@ final class MailBodyParser
     private const NAME_LABELS = [
         'name', 'full name', 'full_name', 'your name', 'first name',
         'contact name', 'sender',
+    ];
+
+    private const EMAIL_LABELS = [
+        'email', 'e-mail', 'email address', 'e-mail address', 'your email',
+        'your e-mail', 'mail', 'e-mail-adresse', 'emailadresse', 'ihre e-mail',
     ];
 
     private const PHONE_LABELS = [
@@ -30,7 +35,11 @@ final class MailBodyParser
     ];
 
     /**
-     * @return array{name: string|null, phone: string|null, message: string|null}
+     * The email is only returned when it is a valid address: contact-form
+     * notifications usually arrive from a shared no-reply sender, so the
+     * address written in the body is the lead's own.
+     *
+     * @return array{name: string|null, email: string|null, phone: string|null, message: string|null}
      */
     public function parse(string $rawBody, bool $isHtml = false): array
     {
@@ -42,7 +51,7 @@ final class MailBodyParser
             static fn (string $l) => trim($l) !== ''
         ));
 
-        $result       = ['name' => null, 'phone' => null, 'message' => null];
+        $result       = ['name' => null, 'email' => null, 'phone' => null, 'message' => null];
         $messageLines = [];
         $collectingMessage = false;
 
@@ -60,6 +69,8 @@ final class MailBodyParser
 
                 if ($field === 'name' && $result['name'] === null) {
                     $result['name'] = $value !== '' ? $value : null;
+                } elseif ($field === 'email' && $result['email'] === null) {
+                    $result['email'] = $this->cleanEmail($value);
                 } elseif ($field === 'phone' && $result['phone'] === null) {
                     $result['phone'] = $value !== '' ? $value : null;
                 } elseif ($field === 'message' && $result['message'] === null) {
@@ -77,7 +88,7 @@ final class MailBodyParser
         }
 
         // No structured fields at all → treat entire body as message
-        if ($result['name'] === null && $result['phone'] === null && $result['message'] === null) {
+        if ($result['name'] === null && $result['email'] === null && $result['phone'] === null && $result['message'] === null) {
             $result['message'] = $text !== '' ? $text : null;
         }
 
@@ -89,6 +100,9 @@ final class MailBodyParser
         if (in_array($label, self::NAME_LABELS, true)) {
             return 'name';
         }
+        if (in_array($label, self::EMAIL_LABELS, true)) {
+            return 'email';
+        }
         if (in_array($label, self::PHONE_LABELS, true)) {
             return 'phone';
         }
@@ -97,6 +111,14 @@ final class MailBodyParser
         }
 
         return null;
+    }
+
+    /** "<jane@example.com>" or "mailto:jane@example.com" → jane@example.com; anything invalid → null. */
+    private function cleanEmail(string $value): ?string
+    {
+        $value = trim(preg_replace('/^mailto:/i', '', trim($value, " \t<>")) ?? '');
+
+        return filter_var($value, FILTER_VALIDATE_EMAIL) !== false ? mb_strtolower($value) : null;
     }
 
     private function htmlToText(string $html): string

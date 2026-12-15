@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.4+">
   <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12">
   <img src="https://img.shields.io/badge/Livewire-3.x-FB70A9?logo=livewire&logoColor=white" alt="Livewire 3">
-  <img src="https://img.shields.io/badge/version-0.63.0-6366F1" alt="Version 0.63.0">
+  <img src="https://img.shields.io/badge/version-0.64.0-6366F1" alt="Version 0.64.0">
   <a href="https://github.com/vidual-labs/lodgely/stargazers"><img src="https://img.shields.io/github/stars/vidual-labs/lodgely?style=social" alt="GitHub Stars"></a>
 </p>
 
@@ -117,8 +117,8 @@ cases and gotchas — lives in **[docs/FEATURES.md](docs/FEATURES.md)**.
 **Lead intake**
 
 - 📂 CSV importer (10k rows/file, common header aliases recognized).
-- ✉️ Email importer — mock generator, or a real IMAP backend on a schedule.
-- 🔗 Signed-token webhook importer for any HTTP client.
+- ✉️ Email importer — mock generator, or a real IMAP backend on a schedule. The lead's address comes from an "Email:" line in the body, then Reply-To, then From, so contact-form notifications from a no-reply sender work.
+- 🔗 Signed-token webhook importer for any HTTP client. An endpoint with a default client always files its leads there; the reply never reveals whether a contact already exists.
 - ✍️ Manual entry for phone calls and walk-ins.
 - 📊 Google Sheets recurring lead source with auto column-mapping and idempotent re-fetches.
 - 📥 Meta Lead Ads (API) recurring lead source, idempotent on the Meta lead id. Connected by Facebook Page ID, which also covers Instagram lead ads.

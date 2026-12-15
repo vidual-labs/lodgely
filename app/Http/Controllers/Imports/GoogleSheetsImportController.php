@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Imports;
 
 use App\Domain\Leads\Services\ImportRunner;
+use App\Domain\Leads\Services\ImportLeadRemover;
 use App\Http\Controllers\Controller;
 use App\Importers\GoogleSheets\GoogleSheetsLeadSource;
 use App\Models\GoogleSheetSource;
 use App\Models\Import;
-use App\Models\Lead;
 use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,14 +99,14 @@ class GoogleSheetsImportController extends Controller
     }
 
     /** Delete a single Google Sheets import and the leads it created. */
-    public function destroy(Request $request, Import $import): RedirectResponse
+    public function destroy(Request $request, Import $import, ImportLeadRemover $remover): RedirectResponse
     {
         abort_unless($request->user()?->isOperator(), 403);
         abort_unless($import->source === 'google_sheets', 404);
 
-        // Force-delete (not soft-delete) so reimporting the same sheet creates
-        // genuinely fresh leads without ghost duplicate matches.
-        $deleted = $import->leads()->forceDelete();
+        // Soft-delete with the external_id cleared: the audit trail and
+        // vigilo's tombstones survive, and a re-fetch still rebuilds them.
+        $deleted = $remover->removeForImport($import);
         $import->delete();
 
         return redirect()
@@ -115,11 +115,11 @@ class GoogleSheetsImportController extends Controller
     }
 
     /**
-     * Wipe the whole Google Sheets backlog: force-delete every google_sheets
+     * Wipe the whole Google Sheets backlog: soft-delete every google_sheets
      * lead (including copies whose import_id was nulled) and every import. The
      * next idempotent scheduled fetch rebuilds one clean copy per sheet row.
      */
-    public function destroyAll(Request $request): RedirectResponse
+    public function destroyAll(Request $request, ImportLeadRemover $remover): RedirectResponse
     {
         abort_unless($request->user()?->isOperator(), 403);
 
@@ -129,11 +129,7 @@ class GoogleSheetsImportController extends Controller
         // google_sheets source (covers copies whose import_id was nulled).
         $importIds = Import::where('source', 'google_sheets')->pluck('id');
 
-        $deletedLeads = Lead::withTrashed()
-            ->where(function ($q) use ($importIds) {
-                $q->whereIn('import_id', $importIds)->orWhere('source', 'google_sheets');
-            })
-            ->forceDelete();
+        $deletedLeads = $remover->removeForSource('google_sheets', $importIds);
 
         $deletedImports = Import::where('source', 'google_sheets')->delete();
 
