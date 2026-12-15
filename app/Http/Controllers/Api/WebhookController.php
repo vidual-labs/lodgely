@@ -70,9 +70,18 @@ class WebhookController extends Controller
             'started_at'     => now(),
         ]);
 
+        // An endpoint bound to a client always files its leads there: the
+        // token is handed to that client's site or form tool, so a body field
+        // must not be able to route leads into another client's inbox. Only
+        // an endpoint with no default client (an operator's multi-client
+        // endpoint) honours client_name from the payload.
+        $clientName = filled($endpoint->default_client_name)
+            ? $endpoint->default_client_name
+            : ($fields['client_name'] ?? null);
+
         $lead = $ingestor->ingest([
             'source'        => 'webhook',
-            'client_name'   => $fields['client_name'] ?? $endpoint->default_client_name,
+            'client_name'   => $clientName,
             'campaign_name' => $fields['campaign_name'] ?? $endpoint->default_campaign_name,
             'full_name'     => $fields['full_name'] ?? null,
             'email'         => $fields['email'] ?? null,
@@ -90,9 +99,9 @@ class WebhookController extends Controller
         $import->update(['finished_at' => now()]);
         $endpoint->update(['last_used_at' => now()]);
 
-        return response()->json([
-            'status'    => 'accepted',
-            'duplicate' => $lead->duplicate_flag,
-        ], 201);
+        // No duplicate flag in the reply: duplicate detection spans every
+        // client, so echoing it would let a token holder probe whether an
+        // email or phone number is already a lead anywhere in the install.
+        return response()->json(['status' => 'accepted'], 201);
     }
 }

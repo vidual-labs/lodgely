@@ -63,6 +63,33 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **Webhook leads can no longer be filed under another client.** A webhook
+  endpoint with a default client now always files its leads there; a
+  `client_name` in the JSON body is only used when the endpoint has no
+  default client. Before, whoever held a client's webhook token could put
+  leads into any client's inbox and reports.
+- **The webhook reply no longer says whether a lead is a duplicate.** It now
+  returns only `{"status":"accepted"}`. Duplicate detection looks across all
+  clients, so the `duplicate` flag let a token holder test whether an email
+  or phone number was already a lead anywhere in the install. Integrations
+  that read `duplicate` from the reply need to drop it.
+- **Deleting an import no longer erases its leads for good.** Deleting one
+  OpenFlow, Google Sheets or Meta Lead Ads import, or all of them, now
+  soft-deletes the leads instead of hard-deleting them. Their audit trail is
+  kept (with a `lead.deleted` event per lead), and vigilo's metadata feed
+  sees each removal. The next fetch still rebuilds the deleted rows, as
+  before.
+- **Email (IMAP) leads get the sender's real address.** The lead's email now
+  comes from an "Email:" line in the message body first, then the Reply-To
+  header, and only then the From header. Contact-form notifications that all
+  arrive from one no-reply address no longer turn every lead after the first
+  into a duplicate, and a sender name like "WordPress" is no longer used as
+  the lead's name.
+- **The AI ranker no longer overwrites a priority a person just set.** If
+  someone changes a lead's priority while its ranking is still queued, the
+  ranking is now dropped (marked failed with a note) and the person's choice
+  stays, as "a human change always wins" promises.
+
 - **Clearer help on the Meta Lead Ads form.** The Page ID field now explains
   that lead forms always belong to a Facebook Page, so Instagram lead ads are
   covered by the same Page ID, and says where to find the ID (Business Settings

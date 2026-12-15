@@ -29,10 +29,11 @@
 }</pre>
             <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 <strong>email</strong> or <strong>phone</strong> is required. All other fields are optional.
-                <strong>client_name</strong> and <strong>campaign_name</strong> override the endpoint defaults when provided.
+                <strong>campaign_name</strong> overrides the endpoint default when provided.
+                <strong>client_name</strong> is only used when the endpoint has no default client; an endpoint with a default client always files its leads there.
             </p>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Success: <code class="dark:text-slate-300">201</code> <code class="dark:text-slate-300">{"status":"accepted","lead_id":42,"duplicate":false}</code>.
+                Success: <code class="dark:text-slate-300">201</code> <code class="dark:text-slate-300">{"status":"accepted"}</code>.
                 Rate limit: 60 requests per minute per endpoint.
             </p>
         </div>

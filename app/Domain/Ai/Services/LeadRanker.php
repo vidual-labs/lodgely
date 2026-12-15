@@ -15,6 +15,7 @@ use App\Models\AiSetting;
 use App\Models\AiSummary;
 use App\Models\ClientAiProfile;
 use App\Models\Lead;
+use App\Models\LeadEvent;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\Audit\AiAuditLogger;
@@ -213,6 +214,18 @@ class LeadRanker
     public function apply(Lead $lead, LeadRanking $ranking, AiSummary $summary, array $summaryFields = []): void
     {
         DB::transaction(function () use ($lead, $ranking, $summary, $summaryFields) {
+            // The ranking was queued a while ago and the model call took a
+            // while longer: re-read the lead under a row lock, so a priority a
+            // person set in the meantime is seen and wins.
+            $lead = Lead::query()->lockForUpdate()->find($lead->id) ?? $lead;
+
+            if ($this->personSetPriorityAfter($lead, $summary)) {
+                $summary->forceFill($summaryFields)->save();
+                $this->markFailed($summary, 'A person set this lead\'s priority while the ranking was queued; their choice was kept.');
+
+                return;
+            }
+
             $from = $lead->priority?->value;
 
             $lead->forceFill([
@@ -266,6 +279,25 @@ class LeadRanker
         }
 
         return $settings;
+    }
+
+    /**
+     * Whether a person changed the lead's priority after this ranking was
+     * requested. An operator's forced "Re-run" on a lead a person had already
+     * prioritised is still applied: that choice was made before the request.
+     */
+    private function personSetPriorityAfter(Lead $lead, AiSummary $summary): bool
+    {
+        if ($lead->priority_source !== PrioritySource::User) {
+            return false;
+        }
+
+        return LeadEvent::query()
+            ->where('lead_id', $lead->id)
+            ->where('type', 'lead.priority_changed')
+            ->where('created_at', '>=', $summary->created_at)
+            ->get(['payload'])
+            ->contains(fn (LeadEvent $event) => empty($event->payload['ai']));
     }
 
     private function markFailed(AiSummary $summary, string $error): void

@@ -91,7 +91,11 @@ class GoogleSheetsImportControllerTest extends TestCase
             ->assertRedirect(route('imports.google-sheets'));
 
         $this->assertSame(0, Import::where('source', 'google_sheets')->count());
-        $this->assertSame(0, Lead::withTrashed()->where('source', 'google_sheets')->count());
+        // Soft-deleted (audit trail + vigilo tombstones survive), with the
+        // external_id cleared so the next fetch rebuilds the backlog.
+        $this->assertSame(0, Lead::where('source', 'google_sheets')->count());
+        $this->assertSame(6, Lead::onlyTrashed()->where('source', 'google_sheets')->count());
+        $this->assertSame(0, Lead::withTrashed()->whereNotNull('external_id')->count());
     }
 
     public function test_destroy_all_removes_leads_whose_source_was_mapped_from_a_column(): void
@@ -120,8 +124,8 @@ class GoogleSheetsImportControllerTest extends TestCase
             ->assertRedirect(route('imports.google-sheets'));
 
         $this->assertSame(0, Import::where('source', 'google_sheets')->count());
-        $this->assertSame(0, Lead::withTrashed()->where('import_id', $import->id)->count());
-        $this->assertSame(0, Lead::withTrashed()->where('source', 'facebook')->count());
+        $this->assertSame(0, Lead::where('source', 'facebook')->count());
+        $this->assertSame(3, Lead::onlyTrashed()->where('source', 'facebook')->count());
     }
 
     public function test_destroy_leaves_non_google_sheets_imports_untouched(): void
