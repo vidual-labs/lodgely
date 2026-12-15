@@ -51,7 +51,8 @@ class SendClientReportEmailJobTest extends TestCase
             'tenant_id' => Tenant::DEFAULT_ID,
             'client_report_email_id' => $email->id,
             'triggered_by' => $op->id,
-            'period_from' => now()->subMonth()->format('Y-m-d'),
+            // What the dispatcher stores for a 1-month template.
+            'period_from' => now()->startOfMonth()->format('Y-m-d'),
             'period_to' => now()->format('Y-m-d'),
             'recipient_user_ids' => [$client->id],
             'status' => ReportEmailSendStatus::Queued->value,

@@ -63,6 +63,44 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **An inbox bulk selection no longer carries over to another page.**
+  Changing page now clears the selection, so a bulk status, priority or
+  delete only ever applies to rows on screen. Before, after selecting all
+  on page 1 and moving to page 2, the bar still counted the page-1 leads,
+  the header checkbox looked fully checked, clicking it cleared everything
+  instead of selecting page 2, and a bulk edit changed leads no longer on
+  screen.
+- **A bulk edit no longer leaves you on an empty inbox page.** When a bulk
+  status, priority or delete removes the last rows of the current page
+  from the active filters, the inbox moves back to the last page that
+  still has leads instead of showing "No leads match these filters yet."
+
+- **Report emails are no longer sent twice when the job retries.** The
+  send job now records each recipient once their mail is handed to the
+  mailer (new `mailed_user_ids` column on `client_report_email_sends`), and
+  a retry only mails the recipients still missing. Before, a failure on the
+  third of five recipients sent the report again to the first two, up to
+  three times.
+- **Scheduled report emails go out at the configured hour on installs with a
+  non-UTC `APP_TIMEZONE`.** Schedule times were stored as UTC but read back
+  in `APP_TIMEZONE`, so with Europe/Berlin an 08:00 schedule fired at 07:00
+  (06:00 in summer), and re-saving a one-off schedule moved it earlier each
+  time. Installs on the default UTC were not affected. Existing recurring
+  schedules correct themselves after their next send; re-save a one-off
+  schedule to correct it. The template list now shows the next send time in
+  the schedule's own timezone.
+- **Report periods no longer lose a month on the 29th-31st.** The start of
+  a multi-month report period (report emails, `/my-reports` and the AI
+  report-summary requests) was calculated with month maths
+  that overflowed, so on 31 December a 2-month report covered only
+  December.
+- **A report email mails the period recorded on its send.** The period is
+  fixed when the send is created, so the send history matches what went
+  out, and a retry the next day still mails the same report.
+- **One broken report schedule no longer stops the others.** An error in one
+  schedule is logged and that schedule is tried again on the next hourly
+  run; the remaining due schedules still go out.
+
 - **Webhook leads can no longer be filed under another client.** A webhook
   endpoint with a default client now always files its leads there; a
   `client_name` in the JSON body is only used when the endpoint has no

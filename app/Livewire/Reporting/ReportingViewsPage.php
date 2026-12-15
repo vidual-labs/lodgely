@@ -147,7 +147,7 @@ class ReportingViewsPage extends Component
 
         // Use the same 6-month window MyReportsPage defaults to.
         $to   = now()->format('Y-m-d');
-        $from = now()->subMonths(5)->startOfMonth()->format('Y-m-d');
+        $from = now()->subMonthsNoOverflow(5)->startOfMonth()->format('Y-m-d');
 
         try {
             $summarizer->requestReportSummary($view, auth()->user(), $from, $to);

@@ -9,6 +9,8 @@ use App\Models\AiSummary;
 use App\Models\ClientReportEmail;
 use App\Models\ClientReportingView;
 use App\Models\User;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -24,6 +26,32 @@ class ReportEmailComposer
 {
     public function __construct(private ClientViewDataBuilder $builder) {}
 
+    /** The template's report length in months, clamped to 1-24. */
+    public static function periodMonths(ClientReportEmail $email): int
+    {
+        return max(1, min(24, (int) $email->period_months));
+    }
+
+    /**
+     * The reporting period for a send made at $now: from the first day of
+     * the month ($months - 1) months back, to the end of today.
+     *
+     * subMonthsNoOverflow: on the 29th-31st a plain subMonths() overflows
+     * (31 Dec minus one month is "31 Nov" = 1 Dec), which cut the period
+     * short by a whole month.
+     *
+     * @return array{0: Carbon, 1: Carbon}  [from, to]
+     */
+    public static function periodFor(ClientReportEmail $email, ?CarbonInterface $now = null): array
+    {
+        $now = Carbon::instance($now ?? now());
+
+        return [
+            $now->copy()->subMonthsNoOverflow(self::periodMonths($email) - 1)->startOfMonth(),
+            $now->copy()->endOfDay(),
+        ];
+    }
+
     /**
      * @return array{
      *   email: ClientReportEmail,
@@ -38,11 +66,18 @@ class ReportEmailComposer
      *   subject: string,
      * }
      */
-    public function compose(ClientReportEmail $email, User $recipient): array
-    {
-        $months = max(1, min(24, (int) $email->period_months));
-        $to = now()->endOfDay();
-        $from = now()->subMonths($months - 1)->startOfMonth();
+    public function compose(
+        ClientReportEmail $email,
+        User $recipient,
+        ?CarbonInterface $from = null,
+        ?CarbonInterface $to = null,
+    ): array {
+        $months = self::periodMonths($email);
+        if ($from === null || $to === null) {
+            [$from, $to] = self::periodFor($email);
+        }
+        $from = Carbon::instance($from)->startOfDay();
+        $to = Carbon::instance($to)->endOfDay();
 
         $period = [
             'from' => $from->format('Y-m-d'),

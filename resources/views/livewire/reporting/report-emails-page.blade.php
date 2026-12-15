@@ -71,7 +71,7 @@
                                     <div class="text-slate-700 dark:text-slate-300">{{ $sched->cadence->label() }}</div>
                                     @if($sched->next_run_at)
                                         <div class="text-xs text-slate-500 dark:text-slate-400">
-                                            {{ __('Next') }}: {{ $sched->next_run_at->format('Y-m-d H:i') }} UTC
+                                            {{ __('Next') }}: {{ $sched->next_run_at->copy()->setTimezone($sched->timezone ?: 'UTC')->format('Y-m-d H:i') }} {{ $sched->timezone ?: 'UTC' }}
                                         </div>
                                     @endif
                                 @else

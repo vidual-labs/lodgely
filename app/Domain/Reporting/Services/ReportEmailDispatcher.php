@@ -91,9 +91,11 @@ class ReportEmailDispatcher
         ?User $actor,
         array $recipients,
     ): ClientReportEmailSend {
-        $months = max(1, min(24, (int) $email->period_months));
-        $from   = now()->subMonths($months - 1)->startOfMonth()->format('Y-m-d');
-        $to     = now()->endOfDay()->format('Y-m-d');
+        // Fixed once here: the job mails exactly this period (also on a
+        // retry the next day), so the send row matches what went out.
+        [$fromDate, $toDate] = ReportEmailComposer::periodFor($email);
+        $from = $fromDate->format('Y-m-d');
+        $to   = $toDate->format('Y-m-d');
 
         $send = DB::transaction(function () use ($email, $schedule, $actor, $recipients, $from, $to) {
             return ClientReportEmailSend::create([

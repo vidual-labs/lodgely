@@ -675,7 +675,8 @@
                     <tr class="text-left text-xs font-semibold text-slate-500 dark:text-slate-400">
                         @auth
                             @php
-                                $allOnPageSelected = count($bulkSelected) > 0 && count($bulkSelected) === $leads->count();
+                                $pageLeadIds = $leads->pluck('id')->map(fn ($id) => (string) $id)->all();
+                                $allOnPageSelected = $pageLeadIds !== [] && array_diff($pageLeadIds, $bulkSelected) === [];
                                 $someSelected = count($bulkSelected) > 0 && !$allOnPageSelected;
                             @endphp
                             <th class="px-3 py-2 w-8">

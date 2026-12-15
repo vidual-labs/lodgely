@@ -50,7 +50,7 @@ class MyReportsPage extends Component
 
         $monthCount = max(1, min(24, (int) $this->months));
         $to         = now()->format('Y-m-d');
-        $from       = now()->subMonths($monthCount - 1)->startOfMonth()->format('Y-m-d');
+        $from       = now()->subMonthsNoOverflow($monthCount - 1)->startOfMonth()->format('Y-m-d');
 
         try {
             $summarizer->requestReportSummary($view, auth()->user(), $from, $to);
@@ -89,7 +89,7 @@ class MyReportsPage extends Component
         if ($selectedView) {
             $monthCount = max(1, min(24, (int) $this->months));
             $to         = now()->format('Y-m-d');
-            $from       = now()->subMonths($monthCount - 1)->startOfMonth()->format('Y-m-d');
+            $from       = now()->subMonthsNoOverflow($monthCount - 1)->startOfMonth()->format('Y-m-d');
 
             $columns = $selectedView->columnEnums();
             $rows    = $builder->build($selectedView, $user, Tenant::DEFAULT_ID, $from, $to);
