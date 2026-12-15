@@ -20,9 +20,15 @@ use Throwable;
 /**
  * Composes and mails the report for every recipient on a single Send
  * row. Failure mode: the Send row is flipped to `failed` with the
- * exception message and the job rethrows so the queue logs the failure.
+ * exception message and the job rethrows so the queue retries it.
  * AI summary inclusion is decided fresh by the composer at handle time
  * — if there's no approved summary, the section just doesn't render.
+ *
+ * Each recipient is recorded in `mailed_user_ids` as soon as their mail is
+ * handed to the mailer, and a retry skips them: a failure on the third of
+ * five recipients must not send the report to the first two again. Every
+ * recipient gets the period stored on the Send row, so a retry the next day
+ * still mails the same report.
  */
 class SendClientReportEmail implements ShouldQueue
 {
@@ -60,9 +66,14 @@ class SendClientReportEmail implements ShouldQueue
                 return;
             }
 
-            $aiSummaryId = null;
+            $aiSummaryId = $send->ai_summary_id;
+            $mailed      = array_map('intval', $send->mailed_user_ids ?? []);
 
             foreach ($recipients as $recipient) {
+                if (in_array((int) $recipient->id, $mailed, true)) {
+                    continue;
+                }
+
                 // In the recipient's language, like the UI they use: the period
                 // label and column names are built here, the template renders
                 // later in the queued mailable — both need the locale.
@@ -70,7 +81,12 @@ class SendClientReportEmail implements ShouldQueue
                     ? $recipient->locale
                     : config('app.locale');
 
-                $composed = $this->withLocale($locale, fn () => $composer->compose($send->email, $recipient));
+                $composed = $this->withLocale($locale, fn () => $composer->compose(
+                    $send->email,
+                    $recipient,
+                    $send->period_from,
+                    $send->period_to,
+                ));
 
                 // Capture the (per-template) AI summary id from the first compose so
                 // the audit row records which summary actually went out.
@@ -81,6 +97,9 @@ class SendClientReportEmail implements ShouldQueue
                 Mail::to($recipient->email)
                     ->locale($locale)
                     ->send(new ClientReportEmailMessage($send, $composed));
+
+                $mailed[] = (int) $recipient->id;
+                $send->forceFill(['mailed_user_ids' => $mailed])->save();
             }
 
             $send->forceFill([

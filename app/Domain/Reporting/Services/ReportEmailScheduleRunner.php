@@ -6,6 +6,7 @@ use App\Domain\Reporting\Enums\ReportEmailCadence;
 use App\Models\ClientReportEmailSchedule;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Throwable;
 
 /**
  * Finds schedules that are due and hands them to the dispatcher, then
@@ -13,6 +14,11 @@ use Carbon\CarbonImmutable;
  * entries so they don't re-fire). Time math is done in the schedule's
  * stored timezone so weekly/monthly cadences land at the hour the
  * operator actually intended.
+ *
+ * next_run_at is returned in APP_TIMEZONE, not UTC: Eloquent writes a
+ * timestamp column as the Carbon's own wall-clock time and reads it back in
+ * APP_TIMEZONE, so a UTC Carbon stored on a Europe/Berlin install came back
+ * one or two hours early.
  */
 class ReportEmailScheduleRunner
 {
@@ -33,7 +39,15 @@ class ReportEmailScheduleRunner
         $count = 0;
 
         foreach ($due as $schedule) {
-            $this->dispatcher->dispatchSchedule($schedule);
+            // One broken schedule must not stop the rest of the sweep. It is
+            // not advanced either, so the next hourly run tries it again.
+            try {
+                $this->dispatcher->dispatchSchedule($schedule);
+            } catch (Throwable $e) {
+                report($e);
+
+                continue;
+            }
 
             $schedule->last_run_at = $now;
 
@@ -77,7 +91,7 @@ class ReportEmailScheduleRunner
             $candidate = $candidate->addDay();
         }
 
-        return Carbon::instance($candidate)->setTimezone('UTC');
+        return Carbon::instance($candidate)->setTimezone(config('app.timezone'));
     }
 
     private function nextMonthly(ClientReportEmailSchedule $schedule, Carbon $now, string $tz): Carbon
@@ -93,6 +107,6 @@ class ReportEmailScheduleRunner
             $candidate = $candidate->addMonthNoOverflow()->day($dom)->setHour($hour);
         }
 
-        return Carbon::instance($candidate)->setTimezone('UTC');
+        return Carbon::instance($candidate)->setTimezone(config('app.timezone'));
     }
 }

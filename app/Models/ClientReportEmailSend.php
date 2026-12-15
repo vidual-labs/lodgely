@@ -18,6 +18,7 @@ class ClientReportEmailSend extends Model
         'period_from',
         'period_to',
         'recipient_user_ids',
+        'mailed_user_ids',
         'ai_summary_id',
         'status',
         'error',
@@ -29,6 +30,7 @@ class ClientReportEmailSend extends Model
         return [
             'status'             => ReportEmailSendStatus::class,
             'recipient_user_ids' => 'array',
+            'mailed_user_ids'    => 'array',
             'period_from'        => 'date',
             'period_to'          => 'date',
             'sent_at'            => 'datetime',

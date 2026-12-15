@@ -63,6 +63,32 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **Report emails are no longer sent twice when the job retries.** The
+  send job now records each recipient once their mail is handed to the
+  mailer (new `mailed_user_ids` column on `client_report_email_sends`), and
+  a retry only mails the recipients still missing. Before, a failure on the
+  third of five recipients sent the report again to the first two, up to
+  three times.
+- **Scheduled report emails go out at the configured hour on installs with a
+  non-UTC `APP_TIMEZONE`.** Schedule times were stored as UTC but read back
+  in `APP_TIMEZONE`, so with Europe/Berlin an 08:00 schedule fired at 07:00
+  (06:00 in summer), and re-saving a one-off schedule moved it earlier each
+  time. Installs on the default UTC were not affected. Existing recurring
+  schedules correct themselves after their next send; re-save a one-off
+  schedule to correct it. The template list now shows the next send time in
+  the schedule's own timezone.
+- **Report periods no longer lose a month on the 29th-31st.** The start of
+  a multi-month report period (report emails, `/my-reports` and the AI
+  report-summary requests) was calculated with month maths
+  that overflowed, so on 31 December a 2-month report covered only
+  December.
+- **A report email mails the period recorded on its send.** The period is
+  fixed when the send is created, so the send history matches what went
+  out, and a retry the next day still mails the same report.
+- **One broken report schedule no longer stops the others.** An error in one
+  schedule is logged and that schedule is tried again on the next hourly
+  run; the remaining due schedules still go out.
+
 - **Webhook leads can no longer be filed under another client.** A webhook
   endpoint with a default client now always files its leads there; a
   `client_name` in the JSON body is only used when the endpoint has no

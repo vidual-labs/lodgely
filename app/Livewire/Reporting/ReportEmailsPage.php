@@ -89,7 +89,10 @@ class ReportEmailsPage extends Component
                 'hour'         => $schedule?->hour ?? 9,
                 'timezone'     => $schedule?->timezone ?? config('app.timezone', 'UTC'),
                 'is_active'    => (bool) ($schedule?->is_active ?? false),
-                'send_at'      => $schedule?->next_run_at?->format('Y-m-d\TH:i') ?? '',
+                // The form's date-time is in the schedule's own timezone.
+                'send_at'      => $schedule?->next_run_at
+                    ?->copy()->setTimezone($schedule->timezone ?: config('app.timezone', 'UTC'))
+                    ->format('Y-m-d\TH:i') ?? '',
             ],
         ];
         $this->showForm = true;
@@ -273,7 +276,7 @@ class ReportEmailsPage extends Component
             $scheduleRow->next_run_at = null;
         } elseif ($cadence === ReportEmailCadence::OneOff) {
             $scheduleRow->next_run_at = $sched['send_at']
-                ? \Carbon\Carbon::parse($sched['send_at'], $scheduleRow->timezone)->setTimezone('UTC')
+                ? \Carbon\Carbon::parse($sched['send_at'], $scheduleRow->timezone)->setTimezone(config('app.timezone'))
                 : now();
         } else {
             // Save first so the runner has the new cadence/day/hour values, then compute.
