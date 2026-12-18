@@ -63,6 +63,14 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **Status badges use the client's own wording.** For Jobs and Individual
+  intent clients, the status badge on each inbox row and at the top of the
+  lead panel now reads like the status filter and the panel's status
+  buttons ("Invited", "Hired", "Rejected", "Enrolled"). Before, the badges
+  always showed the B2B wording ("Offer sent", "Successful", "Declined"),
+  so a Jobs client filtering by "Invited" saw every row say "Offer sent".
+  Operators keep the default wording.
+
 - **An inbox bulk selection no longer carries over to another page.**
   Changing page now clears the selection, so a bulk status, priority or
   delete only ever applies to rows on screen. Before, after selecting all

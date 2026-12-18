@@ -798,7 +798,7 @@
                                     @case('status')
                                         <td class="px-3 py-2">
                                             <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset {{ $lead->status->badgeClasses() }}">
-                                                {{ $lead->status->label() }}
+                                                {{ $lead->status->label(\App\Domain\Leads\Enums\ClientType::current()) }}
                                             </span>
                                         </td>
                                         @break
