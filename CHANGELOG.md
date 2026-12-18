@@ -63,6 +63,12 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **Quick-note phrases use the Jobs status wording.** For Jobs clients, the
+  one-click note phrases on the lead panel now start with the same status
+  word as the pills next to them: "Rejected — price", "Rejected — chose a
+  competitor", "Rejected — bad timing", "Hired — booked", "Hired — signed"
+  (German "Eingestellt — …"). Other client types keep the existing phrases.
+
 - **Status badges use the client's own wording.** For Jobs and Individual
   intent clients, the status badge on each inbox row and at the top of the
   lead panel now reads like the status filter and the panel's status

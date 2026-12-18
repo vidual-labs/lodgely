@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Leads\Enums\ClientType;
+use App\Domain\Leads\Enums\LeadNoteSnippet;
 use App\Livewire\Inbox\InboxPage;
 use App\Models\Lead;
 use App\Models\Tenant;
@@ -103,4 +104,39 @@ class InboxClientTypeStatusLabelTest extends TestCase
         $this->assertStringContainsString('Offer sent', $body);
         $this->assertStringNotContainsString('Invited', $body);
     }
+
+    public function test_jobs_client_gets_quick_note_phrases_with_its_status_words(): void
+    {
+        $client = $this->user('client', ClientType::Jobs);
+        $lead = Lead::factory()->create(['client_name' => 'Acme', 'status' => 'new']);
+
+        Livewire::actingAs($client)->test(InboxPage::class)
+            ->call('selectLead', $lead->id)
+            ->assertSee('Rejected — price')
+            ->assertSee('Hired — booked')
+            ->assertDontSee('Declined — price')
+            ->assertDontSee('Successful — booked')
+            // Phrases without a status word are the same for every type.
+            ->assertSee('Mailed them');
+    }
+
+    public function test_other_client_types_keep_the_default_quick_note_phrases(): void
+    {
+        foreach ([ClientType::B2b, ClientType::B2c, ClientType::IndividualIntent] as $type) {
+            $this->assertSame(
+                LeadNoteSnippet::options(),
+                LeadNoteSnippet::options($type),
+                "{$type->value} should read as B2B",
+            );
+        }
+    }
+
+    public function test_jobs_phrases_are_translated_to_german(): void
+    {
+        app()->setLocale('de');
+
+        $this->assertSame('Abgelehnt — Preis', LeadNoteSnippet::DeclinedPrice->text(ClientType::Jobs));
+        $this->assertSame('Eingestellt — unterschrieben', LeadNoteSnippet::SuccessfulSigned->text(ClientType::Jobs));
+    }
 }
+

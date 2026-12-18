@@ -345,7 +345,7 @@ class InboxPage extends Component
             'selected' => $selected,
             'statusOptions' => LeadStatus::options(ClientType::current()),
             'statusGroups' => LeadStatus::grouped(ClientType::current()),
-            'noteSnippets' => LeadNoteSnippet::options(),
+            'noteSnippets' => LeadNoteSnippet::options(ClientType::current()),
             'priorityOptions' => LeadPriority::options(),
             'savedFilters' => $this->userSavedFilters(),
             'leadAiSummary' => $leadAiSummary,
