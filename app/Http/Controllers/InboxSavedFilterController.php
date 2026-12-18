@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Leads\Services\LeadFilter;
+use App\Livewire\Inbox\InboxPage;
 use App\Models\SavedFilter;
 use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
@@ -109,7 +110,7 @@ class InboxSavedFilterController extends Controller
                 $query['sort'] = $filters['sort'];
             }
 
-            return redirect()->to(route('inbox', $query));
+            return InboxPage::redirectWithFilters($query);
         }
 
         if ($action === 'default') {
@@ -158,6 +159,6 @@ class InboxSavedFilterController extends Controller
             + $request->only(['status', 'priority', 'source', 'client', 'outreach', 'sort']);
         $query = array_filter($query, fn ($v) => is_string($v) && $v !== '' && $v !== 'created_desc');
 
-        return redirect()->to(route('inbox', $query));
+        return InboxPage::redirectWithFilters($query);
     }
 }

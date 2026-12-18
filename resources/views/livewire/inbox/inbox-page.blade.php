@@ -258,7 +258,10 @@
                 @foreach($kpis['by_source'] as $row)
                     @php
                         $isActive = $source === $row->source;
-                        $sourceHref = route('inbox', $this->filterQuery(['source' => $isActive ? null : $row->source]));
+                        $sourceQuery = $this->filterQuery(['source' => $isActive ? null : $row->source]);
+                        // Turning off the last filter means "all leads": go through
+                        // inbox.all so the default saved view isn't re-applied.
+                        $sourceHref = $sourceQuery === [] ? route('inbox.all') : route('inbox', $sourceQuery);
                     @endphp
                     <a href="{{ $sourceHref }}"
                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors
@@ -798,7 +801,7 @@
                                     @case('status')
                                         <td class="px-3 py-2">
                                             <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset {{ $lead->status->badgeClasses() }}">
-                                                {{ $lead->status->label() }}
+                                                {{ $lead->status->label(\App\Domain\Leads\Enums\ClientType::current()) }}
                                             </span>
                                         </td>
                                         @break

@@ -29,6 +29,7 @@ use App\Support\Audit\AuditLogger;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Illuminate\Http\RedirectResponse;
 use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
@@ -85,9 +86,33 @@ class InboxPage extends Component
         ];
     }
 
+    /**
+     * One-shot session flash: the next /inbox load shows all leads instead of
+     * applying the user's default saved view. Set when an explicit action
+     * lands on "no filters" (loading an empty saved view, turning off the
+     * last source chip, applying a panel with nothing filtered), because a
+     * bare /inbox is otherwise indistinguishable from simply opening the
+     * inbox. A later reload or the nav link still opens the default view.
+     * Flash, not a query flag: see the inbox-panel gotcha in CLAUDE.md.
+     */
+    public const SKIP_DEFAULT_VIEW_FLASH = 'inbox.skip-default-view';
+
+    /**
+     * Redirect to the inbox with this filter query. An empty query means the
+     * user chose "no filters", so the default saved view is skipped once.
+     *
+     * @param  array<string, string>  $query
+     */
+    public static function redirectWithFilters(array $query): RedirectResponse
+    {
+        $redirect = redirect()->to(route('inbox', $query));
+
+        return $query === [] ? $redirect->with(self::SKIP_DEFAULT_VIEW_FLASH, true) : $redirect;
+    }
+
     public function mount(): void
     {
-        if (! request()->hasAny(self::FILTER_URL_KEYS)) {
+        if (! request()->hasAny(self::FILTER_URL_KEYS) && ! session(self::SKIP_DEFAULT_VIEW_FLASH)) {
             $this->loadDefaultSavedFilter();
         }
 
@@ -345,7 +370,7 @@ class InboxPage extends Component
             'selected' => $selected,
             'statusOptions' => LeadStatus::options(ClientType::current()),
             'statusGroups' => LeadStatus::grouped(ClientType::current()),
-            'noteSnippets' => LeadNoteSnippet::options(),
+            'noteSnippets' => LeadNoteSnippet::options(ClientType::current()),
             'priorityOptions' => LeadPriority::options(),
             'savedFilters' => $this->userSavedFilters(),
             'leadAiSummary' => $leadAiSummary,

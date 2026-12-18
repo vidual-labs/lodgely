@@ -81,7 +81,7 @@ class InboxFilterPickerController extends Controller
             }
         }
 
-        return redirect()->to(route('inbox', $query))
+        return InboxPage::redirectWithFilters($query)
             ->with('inbox.open-panel', 'filters')
             ->with('inbox.filters.saved', $message);
     }

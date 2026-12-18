@@ -63,6 +63,27 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **Choosing "all leads" no longer brings back your default saved view.**
+  Loading a saved view with no filters, turning off the last active source
+  chip, or applying the column or filter panel while nothing is filtered
+  now shows all leads. Before, each of these landed on a plain `/inbox`,
+  which re-applied the default saved view, so you saw its subset with no
+  sign why. Opening or reloading the inbox still shows your default view.
+
+- **Quick-note phrases use the Jobs status wording.** For Jobs clients, the
+  one-click note phrases on the lead panel now start with the same status
+  word as the pills next to them: "Rejected — price", "Rejected — chose a
+  competitor", "Rejected — bad timing", "Hired — booked", "Hired — signed"
+  (German "Eingestellt — …"). Other client types keep the existing phrases.
+
+- **Status badges use the client's own wording.** For Jobs and Individual
+  intent clients, the status badge on each inbox row and at the top of the
+  lead panel now reads like the status filter and the panel's status
+  buttons ("Invited", "Hired", "Rejected", "Enrolled"). Before, the badges
+  always showed the B2B wording ("Offer sent", "Successful", "Declined"),
+  so a Jobs client filtering by "Invited" saw every row say "Offer sent".
+  Operators keep the default wording.
+
 - **An inbox bulk selection no longer carries over to another page.**
   Changing page now clears the selection, so a bulk status, priority or
   delete only ever applies to rows on screen. Before, after selecting all
