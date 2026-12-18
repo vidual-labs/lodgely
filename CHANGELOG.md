@@ -63,6 +63,13 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **Choosing "all leads" no longer brings back your default saved view.**
+  Loading a saved view with no filters, turning off the last active source
+  chip, or applying the column or filter panel while nothing is filtered
+  now shows all leads. Before, each of these landed on a plain `/inbox`,
+  which re-applied the default saved view, so you saw its subset with no
+  sign why. Opening or reloading the inbox still shows your default view.
+
 - **Quick-note phrases use the Jobs status wording.** For Jobs clients, the
   one-click note phrases on the lead panel now start with the same status
   word as the pills next to them: "Rejected — price", "Rejected — chose a

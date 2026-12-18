@@ -107,8 +107,7 @@ class InboxColumnPickerController extends Controller
             'sort' => (string) $request->input('sort', ''),
         ], fn ($v) => $v !== '');
 
-        return redirect()
-            ->to(route('inbox', $query))
+        return InboxPage::redirectWithFilters($query)
             ->with('inbox.open-panel', 'columns')
             ->with('inbox.columns.saved', $message);
     }
