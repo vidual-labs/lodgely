@@ -85,7 +85,9 @@
         // the panel would keep reopening on every future visit to that URL —
         // that was the "columns picker stays open forever" bug.
         $openPanel = session('inbox.open-panel');
-        $initialSourcesOpen = false;
+        // A source filter set while the Source dropdown is hidden is only
+        // visible (and clearable) in the Sources chips, so open them.
+        $initialSourcesOpen = $source !== '' && ! in_array('source', $pickedFilters, true);
         $initialSavedOpen = $savedFilters->isNotEmpty() && $openPanel === 'saved-views';
         $initialColumnsOpen = $openPanel === 'columns';
         $initialFiltersOpen = $openPanel === 'filters';

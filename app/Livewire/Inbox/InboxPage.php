@@ -118,6 +118,7 @@ class InboxPage extends Component
 
         $this->loadColumnPicker();
         $this->loadFilterPicker();
+        $this->dropHiddenFilterValues();
     }
 
     public function updating($name): void

@@ -63,6 +63,16 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **A hidden filter dropdown no longer filters the inbox.** When a default
+  view, a saved view or a link sets Status, Priority or Outreach while that
+  dropdown is turned off in Filter options, the value is now ignored. Before,
+  the list stayed filtered with no dropdown to see or clear it. A source
+  filter still applies when the Source dropdown is hidden, and the Sources
+  chips open so you can see and clear it.
+- **Inbox and export links with a list in a filter no longer fail.** A URL
+  such as `/inbox?status[]=new` answered with a server error; the malformed
+  filter is now ignored.
+
 - **Choosing "all leads" no longer brings back your default saved view.**
   Loading a saved view with no filters, turning off the last active source
   chip, or applying the column or filter panel while nothing is filtered

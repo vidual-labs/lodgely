@@ -50,6 +50,22 @@ trait WithFilterPicker
     }
 
     /**
+     * Clear the value of every filter whose dropdown the user has hidden, so
+     * the list is never filtered by something they can't see or clear. A
+     * default saved view, a loaded saved view or a hand-typed URL can all
+     * carry such a value. Source is left alone: the Sources chips show and
+     * clear it even when its dropdown is hidden.
+     */
+    protected function dropHiddenFilterValues(): void
+    {
+        foreach (['status', 'priority', 'outreach'] as $key) {
+            if (! in_array($key, $this->pickedFilters, true)) {
+                $this->{$key} = '';
+            }
+        }
+    }
+
+    /**
      * Imperative entry point retained for tests and any future programmatic
      * caller. Mirrors a single checkbox-toggle from the form.
      */
