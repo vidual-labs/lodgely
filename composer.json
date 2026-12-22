@@ -1,7 +1,7 @@
 {
     "name": "lodgely/lodgely",
     "type": "project",
-    "version": "0.66.2",
+    "version": "0.66.3",
     "description": "lodgely - a self-hosted, source-available lead intake hub. Collects, unifies and reviews leads from CSV, email, webhooks and manual sources.",
     "keywords": ["lodgely", "leads", "intake", "laravel", "livewire", "self-hosted"],
     "license": "PolyForm-Noncommercial-1.0.0",

@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.4+">
   <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12">
   <img src="https://img.shields.io/badge/Livewire-3.x-FB70A9?logo=livewire&logoColor=white" alt="Livewire 3">
-  <img src="https://img.shields.io/badge/version-0.66.2-6366F1" alt="Version 0.66.2">
+  <img src="https://img.shields.io/badge/version-0.66.3-6366F1" alt="Version 0.66.3">
   <a href="https://github.com/vidual-labs/lodgely/stargazers"><img src="https://img.shields.io/github/stars/vidual-labs/lodgely?style=social" alt="GitHub Stars"></a>
 </p>
 
@@ -397,7 +397,9 @@ values across; lodgely does not hand out ad-platform tokens over the API:
 
 The endpoint is `GET /api/v1/lead-metadata?client=&cursor=&updated_since=&limit=`
 (bearer token, scope `lead-metadata:read`, 60 requests/minute per token,
-every request logged with token id, client key and row count only). The
+every request logged with token id, client key and row count only). A change
+shows up in the feed about a minute after it is saved, so that a write still
+being committed can never be skipped. The
 contract is specified in vigilo's
 [`docs/LODGELY-CONTRACT.md`](https://github.com/vidual-labs/vigilo/blob/main/docs/LODGELY-CONTRACT.md).
 Revoking a token on the same page cuts vigilo off immediately.

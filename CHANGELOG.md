@@ -72,6 +72,13 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **The vigilo lead feed no longer skips a change.** A lead saved in the
+  same second as one the feed had already sent, but committed a moment
+  later, was skipped for good, because the feed's position only has
+  one-second precision. The feed now holds a change back until it is a
+  minute old, when every write from that second has committed. vigilo
+  reads once a day, so the delay does not matter.
+
 - **Overlapping fetches no longer write the same lead or the same ad spend
   twice.** A manual "Fetch" or "Fetch data now" click during the scheduled
   run could import a lead twice, or count a day's spend twice for the
