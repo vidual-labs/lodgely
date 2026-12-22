@@ -36,7 +36,7 @@ class RescopeOpenflowExternalIdsTest extends TestCase
         return $source;
     }
 
-    private function makeLead(OpenflowSource $source, string $submissionId, string $externalId): Lead
+    private function makeLead(OpenflowSource $source, string $submissionId, ?string $externalId): Lead
     {
         $import = Import::create([
             'tenant_id' => Tenant::DEFAULT_ID,
@@ -105,10 +105,14 @@ class RescopeOpenflowExternalIdsTest extends TestCase
         $formA = $this->makeSource(['form_id' => 'FORM-A']);
         $formB = $this->makeSource(['form_id' => 'FORM-B']);
         $leadA = $this->makeLead($formA, '1', '1');
-        $leadB = $this->makeLead($formB, '1', '1');
+        // Two legacy leads can't share the unscoped id '1' any more: the
+        // unique-index migration cleared it on the later one. The rescope
+        // rebuilds it from the stored submission id all the same.
+        $leadB = $this->makeLead($formB, '1', null);
 
         $this->artisan('lodgely:openflow:rescope-ids')->assertExitCode(0);
 
+        $this->assertNotNull($leadB->fresh()->external_id);
         $this->assertNotSame($leadA->fresh()->external_id, $leadB->fresh()->external_id);
     }
 }

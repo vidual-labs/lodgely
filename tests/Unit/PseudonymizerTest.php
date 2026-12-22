@@ -146,4 +146,63 @@ class PseudonymizerTest extends TestCase
         $this->assertStringContainsString('45 EUR', $json);
         $this->assertStringNotContainsString('jane.doe@', $json);
     }
+
+    public function test_free_text_has_contact_details_and_the_name_redacted(): void
+    {
+        $p = new Pseudonymizer();
+
+        $lead = new Lead();
+        $lead->full_name = 'Jane Doe';
+        $lead->message = 'Hi, Jane Doe here. Mail me at jane.private@mailbox.org or call 0171 2345678 '
+            .'(or +49 30 98765432). Doe family, 25 guests on 01.12.2026, budget 10000 - 20000 EUR. We will pay upfront.';
+
+        $out = $p->maskedLead($lead)['message'];
+
+        $this->assertStringNotContainsString('Jane', $out);
+        $this->assertStringNotContainsString('Doe', $out);
+        $this->assertStringNotContainsString('mailbox.org', $out);
+        $this->assertStringNotContainsString('2345678', $out);
+        $this->assertStringNotContainsString('98765432', $out);
+        $this->assertStringContainsString('[email]', $out);
+        $this->assertStringContainsString('[phone]', $out);
+        // What the model needs survives: dates, budgets, ordinary words.
+        $this->assertStringContainsString('01.12.2026', $out);
+        $this->assertStringContainsString('10000 - 20000 EUR', $out);
+        $this->assertStringContainsString('We will pay upfront.', $out);
+    }
+
+    public function test_an_email_inside_long_text_is_redacted(): void
+    {
+        $p = new Pseudonymizer();
+        $long = str_repeat('Some context about the event. ', 12).'Contact: someone@example.org';
+
+        $out = $p->stripPiiKeys(['note' => $long]);
+
+        $this->assertStringNotContainsString('someone@example.org', $out['note']);
+        $this->assertStringContainsString('Some context', $out['note']);
+    }
+
+    public function test_answers_to_personal_questions_are_dropped_whole(): void
+    {
+        $p = new Pseudonymizer();
+
+        $lead = new Lead();
+        $lead->full_name = 'Jane Doe';
+        $lead->custom_answers = [
+            ['question' => 'Guests', 'answer' => '25'],
+            ['question' => 'Nachname des Partners', 'answer' => 'Mustermann'],
+            ['question' => 'Street and house number', 'answer' => 'Hauptstr. 5'],
+            ['question' => 'PLZ / Ort', 'answer' => '10115 Berlin'],
+            ['question' => 'Date of birth', 'answer' => '1990-04-01'],
+            ['question' => 'Event type', 'answer' => 'Wedding'],
+        ];
+
+        $json = json_encode($p->maskedLead($lead)['custom_answers']);
+
+        foreach (['Mustermann', 'Hauptstr', '10115', '1990-04-01', 'Nachname', 'Street'] as $gone) {
+            $this->assertStringNotContainsString($gone, $json);
+        }
+        $this->assertStringContainsString('Wedding', $json);
+        $this->assertStringContainsString('25', $json);
+    }
 }

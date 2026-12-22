@@ -50,7 +50,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset {{ $lead->status->badgeClasses() }}">
-                    {{ $lead->status->label() }}
+                    {{ $lead->status->label(\App\Domain\Leads\Enums\ClientType::current()) }}
                 </span>
                 <button type="button" wire:click="closePanel" aria-label="{{ __('Close') }}"
                         class="text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors">✕</button>

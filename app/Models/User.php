@@ -68,10 +68,13 @@ class User extends Authenticatable
         return $this->two_factor_confirmed_at === null && filled($this->two_factor_secret);
     }
 
-    /** Whether this user may enrol in 2FA from their profile. */
+    /**
+     * Whether this user may enrol in 2FA from their profile. Every role may:
+     * clients see and export their leads' personal data too.
+     */
     public function canEnableTwoFactor(): bool
     {
-        return $this->isOperator();
+        return true;
     }
 
     public function leadScopes(): HasMany

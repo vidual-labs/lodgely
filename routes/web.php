@@ -10,6 +10,8 @@ use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Imports\GoogleSheetsImportController;
 use App\Http\Controllers\Imports\MetaLeadsImportController;
 use App\Http\Controllers\Imports\OpenflowImportController;
+use App\Http\Controllers\InboxAllLeadsController;
+use App\Http\Middleware\DropNonScalarFilterParams;
 use App\Http\Controllers\InboxColumnPickerController;
 use App\Http\Controllers\InboxFilterPickerController;
 use App\Http\Controllers\InboxSavedFilterController;
@@ -95,8 +97,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware('throttle:two-factor-manage')->name('two-factor.recovery-codes');
     Route::post('/profile/two-factor/disable',        [TwoFactorController::class, 'disable'])->middleware('throttle:two-factor-manage')->name('two-factor.disable');
 
-    Route::get('/inbox',                       InboxPage::class)->name('inbox');
-    Route::get('/inbox/export',                LeadExportController::class)->name('inbox.export');
+    Route::get('/inbox',                       InboxPage::class)->name('inbox')->middleware(DropNonScalarFilterParams::class);
+    Route::get('/inbox/export',                LeadExportController::class)->name('inbox.export')->middleware(DropNonScalarFilterParams::class);
+    Route::get('/inbox/all',                   InboxAllLeadsController::class)->name('inbox.all');
     Route::post('/inbox/columns',              [InboxColumnPickerController::class, 'update'])->name('inbox.columns.update');
     Route::post('/inbox/filters',              [InboxFilterPickerController::class, 'update'])->name('inbox.filters.update');
     Route::post('/inbox/saved-filters',        [InboxSavedFilterController::class, 'store'])->name('inbox.saved-filters.store');

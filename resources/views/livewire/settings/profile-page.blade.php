@@ -149,7 +149,7 @@
         </form>
     @endif
 
-    {{-- Two-factor authentication (operators; optional). Plain POST forms to
+    {{-- Two-factor authentication (every role; optional). Plain POST forms to
          TwoFactorController — not Livewire actions, see CLAUDE.md gotchas. --}}
     @if($user->canEnableTwoFactor() || $user->hasTwoFactorEnabled())
         @php

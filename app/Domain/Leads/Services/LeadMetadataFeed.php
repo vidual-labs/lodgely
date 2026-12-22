@@ -32,6 +32,19 @@ class LeadMetadataFeed
     public const MAX_LIMIT = 500;
 
     /**
+     * The feed only serves rows whose updated_at is at least this old.
+     *
+     * The cursor is a keyset on (updated_at, id) with one-second precision.
+     * A write takes its updated_at before its transaction commits, so a row
+     * can become visible after the feed has already handed out a cursor past
+     * it: same second with a lower id, or simply a slow commit. That row was
+     * skipped for good. Waiting until a second is this old means every write
+     * stamped with it has committed, so nothing is skipped and nothing is
+     * sent twice. vigilo reads once a day, so a minute's delay costs nothing.
+     */
+    public const SETTLE_SECONDS = 60;
+
+    /**
      * lodgely's internal source keys → the contract's `source_type`. The
      * contract speaks of the kind of source, so both email importers are
      * `email` and both Meta keys (live importer, demo data) are `meta_lead_ads`.
@@ -118,6 +131,7 @@ class LeadMetadataFeed
         $query = Lead::withTrashed()
             ->where('tenant_id', $tenantId)
             ->forClientNames($clientNames)
+            ->where('updated_at', '<=', self::dbTimestamp(now()->subSeconds(self::SETTLE_SECONDS)))
             ->orderBy('updated_at')
             ->orderBy('id')
             ->limit($limit + 1)

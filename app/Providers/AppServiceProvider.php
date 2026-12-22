@@ -190,6 +190,9 @@ class AppServiceProvider extends ServiceProvider
             // The bucket that actually matters: spoofing X-Forwarded-For does
             // not change which account is being attacked.
             Limit::perMinute(5)->by('login:'.self::normalizedEmail($request)),
+            // The per-minute bucket alone still allows ~7,200 guesses a day
+            // at one account; this caps a slow, patient guesser.
+            Limit::perHour(20)->by('login-hour:'.self::normalizedEmail($request)),
             Limit::perMinute(20)->by('login-ip:'.$request->ip()),
         ]);
 

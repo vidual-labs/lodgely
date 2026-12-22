@@ -113,8 +113,8 @@ class LeadExportController extends Controller
         // were never reached (1,100 leads came out as 999 rows, half of them
         // duplicates). Offset chunking keeps the inbox sort intact, and
         // applySort() always ends on an id tiebreaker, so pages are stable.
-        // Duplicate detection matches tenant-wide, so a client's lead can be a
-        // duplicate of another client's lead. The lead panel hides that
+        // Duplicate detection used to match tenant-wide, so an older lead can
+        // still be a duplicate of another client's lead. The lead panel hides that
         // original from the client; the export must not print its id either.
         // Operators see everything, so their export keeps every id.
         $visibleOriginals = $user->isOperator() ? null : array_flip(

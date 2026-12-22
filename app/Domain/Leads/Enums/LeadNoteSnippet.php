@@ -34,9 +34,30 @@ enum LeadNoteSnippet: string
     case SuccessfulBooked = 'successful_booked';
     case SuccessfulSigned = 'successful_signed';
 
-    /** The phrase inserted into the note box (also the chip's own label). */
-    public function text(): string
+    /**
+     * The phrase inserted into the note box (also the chip's own label).
+     *
+     * The outcome phrases start with the status word, so they follow the
+     * client type's status wording ({@see LeadStatus::label()}): a Jobs client
+     * gets "Rejected — …" / "Hired — …" next to its "Rejected" / "Hired"
+     * pills. Only Jobs has its own phrases; every other type reads as B2B.
+     */
+    public function text(ClientType $clientType = ClientType::B2b): string
     {
+        if ($clientType === ClientType::Jobs) {
+            $jobs = match ($this) {
+                self::DeclinedPrice => __('Rejected — price'),
+                self::DeclinedCompetitor => __('Rejected — chose a competitor'),
+                self::DeclinedTiming => __('Rejected — bad timing'),
+                self::SuccessfulBooked => __('Hired — booked'),
+                self::SuccessfulSigned => __('Hired — signed'),
+                default => null,
+            };
+            if ($jobs !== null) {
+                return $jobs;
+            }
+        }
+
         return match ($this) {
             self::CalledNoAnswer => __('Called them, no answer'),
             self::CalledSpoke => __('Called them, spoke to them'),
@@ -61,12 +82,12 @@ enum LeadNoteSnippet: string
     }
 
     /** @return array<int, array{value: string, text: string, status: string|null}> */
-    public static function options(): array
+    public static function options(ClientType $clientType = ClientType::B2b): array
     {
         return array_map(
             static fn (self $s) => [
                 'value' => $s->value,
-                'text' => $s->text(),
+                'text' => $s->text($clientType),
                 'status' => $s->suggestedStatus()?->value,
             ],
             self::cases()

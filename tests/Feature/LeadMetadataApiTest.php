@@ -40,8 +40,14 @@ class LeadMetadataApiTest extends TestCase
     }
 
     /** @param array<string, mixed> $query */
-    private function feed(array $query = [], ?string $token = null): TestResponse
+    private function feed(array $query = [], ?string $token = null, bool $settle = true): TestResponse
     {
+        // The feed holds back rows younger than SETTLE_SECONDS, so let what
+        // the test just wrote settle first.
+        if ($settle) {
+            $this->travel(LeadMetadataFeed::SETTLE_SECONDS + 1)->seconds();
+        }
+
         return $this->withHeaders([
             'Authorization'     => 'Bearer '.($token ?? $this->token),
             'Accept'            => 'application/json',
@@ -331,11 +337,12 @@ class LeadMetadataApiTest extends TestCase
     {
         $this->lead();
 
+        // No settling here: moving the clock would reset the per-minute bucket.
         for ($i = 0; $i < 60; $i++) {
-            $this->feed(['limit' => 1])->assertOk();
+            $this->feed(['limit' => 1], settle: false)->assertOk();
         }
 
-        $this->feed(['limit' => 1])->assertStatus(429)->assertHeader('Retry-After');
+        $this->feed(['limit' => 1], settle: false)->assertStatus(429)->assertHeader('Retry-After');
     }
 
     public function test_every_request_is_logged_without_lead_data(): void
@@ -373,5 +380,24 @@ class LeadMetadataApiTest extends TestCase
             }
             $this->assertForbiddenKeysAbsent($value, $path.'.'.$key);
         }
+    }
+
+    public function test_a_write_committed_late_in_an_already_served_second_is_not_skipped(): void
+    {
+        // Two writes stamped in the same second. The one with the higher id
+        // (10) commits first; the one with the lower id (5) commits later.
+        $second = now()->subSeconds(5)->startOfSecond();
+        $this->lead(['id' => 10, 'updated_at' => $second]);
+
+        // A read right now must not hand out a cursor past second $second:
+        // it would point at (second, 10) and skip id 5 for good.
+        $first = $this->feed(settle: false)->assertOk();
+        $this->assertSame([], $first->json('data'));
+
+        $this->lead(['id' => 5, 'updated_at' => $second]);
+
+        $ids = collect($this->feed(['cursor' => $first->json('next_cursor')])->assertOk()->json('data'))
+            ->pluck('id')->all();
+        $this->assertSame(['ld_5', 'ld_10'], $ids);
     }
 }

@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.4+">
   <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12">
   <img src="https://img.shields.io/badge/Livewire-3.x-FB70A9?logo=livewire&logoColor=white" alt="Livewire 3">
-  <img src="https://img.shields.io/badge/version-0.64.2-6366F1" alt="Version 0.64.2">
+  <img src="https://img.shields.io/badge/version-0.66.3-6366F1" alt="Version 0.66.3">
   <a href="https://github.com/vidual-labs/lodgely/stargazers"><img src="https://img.shields.io/github/stars/vidual-labs/lodgely?style=social" alt="GitHub Stars"></a>
 </p>
 
@@ -83,7 +83,7 @@ cases and gotchas — lives in **[docs/FEATURES.md](docs/FEATURES.md)**.
 **Inbox & review**
 
 - 📥 Unified lead inbox — filters, saved views, column picker, sortable columns, pagination.
-- 🧹 Automatic duplicate detection on normalized email/phone.
+- 🧹 Automatic duplicate detection on normalized email/phone, within each client (the same person enquiring with two clients is a lead for each).
 - 📝 Side-panel review — status, priority, notes, audit trail, Meta ad attribution.
   Laid out so what you *do* (reach out, set status, write a note) stays open at the
   top and what you only read (ad attribution, AI, older activity) collapses. The
@@ -136,10 +136,10 @@ cases and gotchas — lives in **[docs/FEATURES.md](docs/FEATURES.md)**.
 
 - 👥 In-app user management, client-name scoping, self-service password reset links. Deactivation and password changes invalidate existing sessions immediately.
 - 🔐 Two roles: `operator` (sees everything) and `client` (scoped to their `client_name`).
-- 🏷️ Client type presets (B2B / Jobs / B2C / Individual intent) — swaps the word "Lead" for "Applicant", "Prospect" or "Inquiry" on that client's own inbox, since not every client is sourcing B2B sales leads. Also relabels a handful of outcome statuses that read oddly outside B2B sales (Jobs: "Offer sent"/"Successful"/"Declined" → "Invited"/"Hired"/"Rejected"; Individual intent: "Successful" → "Enrolled") — most statuses stay as-is. Set per client user in `/users`; defaults to B2B (unchanged wording) when not set. Free-form label editing is not offered — presets only.
+- 🏷️ Client type presets (B2B / Jobs / B2C / Individual intent) — swaps the word "Lead" for "Applicant", "Prospect" or "Inquiry" on that client's own inbox, since not every client is sourcing B2B sales leads. Also relabels a handful of outcome statuses that read oddly outside B2B sales (Jobs: "Offer sent"/"Successful"/"Declined" → "Invited"/"Hired"/"Rejected"; Individual intent: "Successful" → "Enrolled") — most statuses stay as-is. Jobs clients also get quick-note phrases with their status words ("Rejected — price", "Hired — signed"). Set per client user in `/users`; defaults to B2B (unchanged wording) when not set. Free-form label editing is not offered — presets only.
 - 👤 Per-user profile page (name, email, password, language, theme).
 - 🔑 Public password-recovery flow, enumeration-safe. Reset links are always built from `APP_URL`.
-- 🛡️ Optional two-factor authentication (TOTP authenticator app + single-use recovery codes) for operators, set up from the profile page. Lost both? `lodgely:user:2fa-reset <email>` on the server.
+- 🛡️ Optional two-factor authentication (TOTP authenticator app + single-use recovery codes) for every account, operators and clients, set up from the profile page. Sign-in is throttled per account (5 attempts a minute, 20 an hour). Lost both? `lodgely:user:2fa-reset <email>` on the server.
 
 **Reporting & AI**
 
@@ -147,7 +147,7 @@ cases and gotchas — lives in **[docs/FEATURES.md](docs/FEATURES.md)**.
 - 🔌 Multiple Meta/Google Ads connectors — beyond the single default connector, `/settings/ad-platforms` lets an operator add a dedicated Meta and/or Google Ads connector per client (its own ad account, token/OAuth). That client's ad spend and creative rows are then reported to them alone on `/my-reports` and scheduled report emails, instead of the shared default connector's data. A connector can also be scoped to one brand within an ad account that serves several businesses — by Google Business Name asset id or Meta Page id, never the customer-facing name. Each client connector must carry its own ad account id / customer id — unlike the shared default connector, it does not inherit those from `.env`, so a half-configured connector cannot quietly re-import the default account's spend under a client's name.
 - 🎨 Creative performance overview on `/reporting` — top ads and age/gender segments from Meta, top keywords and ads from Google Ads, ranked by spend with clicks, leads and CPL per row. Fetched alongside the campaign metrics (same daily pull and "Fetch data now" button), aggregate numbers only.
 - 📊 Custom client reporting views, assignable per client, with a Live/Hidden toggle and a `/my-reports` client tab.
-- 🤖 AI summaries & lead qualification *(optional, inert until an operator enables it)* — OpenAI-compatible or Ollama, operator-reviewed drafts.
+- 🤖 AI summaries & lead qualification *(optional, inert until an operator enables it)* — OpenAI-compatible or Ollama, operator-reviewed drafts. Lead data is pseudonymized before it leaves the server: name, email and phone are masked, answers to personal questions (name, contact, address, ZIP, birth date) are left out, and email addresses, phone numbers and the lead's name are replaced inside free text such as the message.
 - ✨ **Automatic AI lead ranking** *(optional)* — an hourly sweep ranks new leads against a built-in master prompt plus your "ideal customer" profile (operator-wide and per client) and writes priority, a one-line reason and tags onto the lead, marked with a sparkle. Anyone who changes the priority overrides it.
 - 📨 Scheduled/one-off client report emails, mobile-responsive HTML.
 - ✉️ In-app SMTP configuration that overrides `.env` mail settings at runtime.
@@ -293,6 +293,8 @@ Also on a public install:
 - **Turn on two-factor authentication** for every operator account
   (Profile → Two-factor authentication). It is optional, but an operator
   login reaches every lead, every integration credential and the backups.
+  Client accounts can turn it on too, and should: they see and export
+  their leads' personal data.
 - **Rebuild the image** (`docker compose build`) after upgrading, so the
   production PHP defaults in `docker/php/conf.d/` (`expose_php` and
   `display_errors` off) are baked in.
@@ -395,7 +397,9 @@ values across; lodgely does not hand out ad-platform tokens over the API:
 
 The endpoint is `GET /api/v1/lead-metadata?client=&cursor=&updated_since=&limit=`
 (bearer token, scope `lead-metadata:read`, 60 requests/minute per token,
-every request logged with token id, client key and row count only). The
+every request logged with token id, client key and row count only). A change
+shows up in the feed about a minute after it is saved, so that a write still
+being committed can never be skipped. The
 contract is specified in vigilo's
 [`docs/LODGELY-CONTRACT.md`](https://github.com/vidual-labs/vigilo/blob/main/docs/LODGELY-CONTRACT.md).
 Revoking a token on the same page cuts vigilo off immediately.

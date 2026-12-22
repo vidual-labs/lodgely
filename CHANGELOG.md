@@ -6,6 +6,15 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ## [Unreleased]
 
+### Added
+
+- **Client accounts can turn on two-factor authentication.** The profile
+  page's authenticator-app setup was operator-only; clients see and export
+  their leads' personal data too, so they now get the same optional 2FA.
+- **Sign-in now has an hourly limit per account.** On top of 5 attempts a
+  minute, an account allows 20 sign-in attempts an hour, so a slow guesser
+  can no longer try about 7,200 passwords a day.
+
 ### Changed
 
 - **lodgely is now licensed under the PolyForm Noncommercial License 1.0.0**
@@ -62,6 +71,74 @@ semantic-ish versioning once a 1.0 is tagged.
   untracked folder on installs that deploy with `git pull`.
 
 ### Fixed
+
+- **The vigilo lead feed no longer skips a change.** A lead saved in the
+  same second as one the feed had already sent, but committed a moment
+  later, was skipped for good, because the feed's position only has
+  one-second precision. The feed now holds a change back until it is a
+  minute old, when every write from that second has committed. vigilo
+  reads once a day, so the delay does not matter.
+
+- **Overlapping fetches no longer write the same lead or the same ad spend
+  twice.** A manual "Fetch" or "Fetch data now" click during the scheduled
+  run could import a lead twice, or count a day's spend twice for the
+  default ad connector. New unique indexes stop the second write, and the
+  importers then reuse the row the other fetch wrote. The upgrade migration
+  first cleans up existing doubles: a repeated external id is cleared on
+  all but the oldest lead (the leads stay), and a repeated spend or
+  creative row keeps only its newest copy. If you have OpenFlow leads from
+  before v0.59.0, run `lodgely:openflow:rescope-ids` after upgrading, as
+  before.
+
+- **Less personal data reaches the AI provider.** Lead qualification and
+  automatic ranking now replace email addresses, phone numbers and the
+  lead's name wherever they appear in the message or any other free text,
+  however long it is. Form answers whose question asks for a name, contact
+  details, an address, a ZIP code or a birth date (English or German
+  wording) are left out entirely. Before, such answers and anything inside
+  the message went to the provider as written. Answers to a "company name"
+  question are now left out too.
+
+- **Duplicates now only match leads of the same client.** A person who
+  enquires with two clients is a genuine lead for each; before, the second
+  client's lead was marked Duplicate and dropped out of that client's
+  reporting and the vigilo feed. Leads without a client only match each
+  other. Existing duplicate marks stay until an operator re-checks them.
+- **Re-checking a duplicate now updates its status too.** A lead that no
+  longer matches anything goes from Duplicate back to New, and a New lead
+  that now matches becomes Duplicate. Any status someone has worked on stays
+  as it is. The change is logged as a status change.
+
+- **A hidden filter dropdown no longer filters the inbox.** When a default
+  view, a saved view or a link sets Status, Priority or Outreach while that
+  dropdown is turned off in Filter options, the value is now ignored. Before,
+  the list stayed filtered with no dropdown to see or clear it. A source
+  filter still applies when the Source dropdown is hidden, and the Sources
+  chips open so you can see and clear it.
+- **Inbox and export links with a list in a filter no longer fail.** A URL
+  such as `/inbox?status[]=new` answered with a server error; the malformed
+  filter is now ignored.
+
+- **Choosing "all leads" no longer brings back your default saved view.**
+  Loading a saved view with no filters, turning off the last active source
+  chip, or applying the column or filter panel while nothing is filtered
+  now shows all leads. Before, each of these landed on a plain `/inbox`,
+  which re-applied the default saved view, so you saw its subset with no
+  sign why. Opening or reloading the inbox still shows your default view.
+
+- **Quick-note phrases use the Jobs status wording.** For Jobs clients, the
+  one-click note phrases on the lead panel now start with the same status
+  word as the pills next to them: "Rejected — price", "Rejected — chose a
+  competitor", "Rejected — bad timing", "Hired — booked", "Hired — signed"
+  (German "Eingestellt — …"). Other client types keep the existing phrases.
+
+- **Status badges use the client's own wording.** For Jobs and Individual
+  intent clients, the status badge on each inbox row and at the top of the
+  lead panel now reads like the status filter and the panel's status
+  buttons ("Invited", "Hired", "Rejected", "Enrolled"). Before, the badges
+  always showed the B2B wording ("Offer sent", "Successful", "Declined"),
+  so a Jobs client filtering by "Invited" saw every row say "Offer sent".
+  Operators keep the default wording.
 
 - **An inbox bulk selection no longer carries over to another page.**
   Changing page now clears the selection, so a bulk status, priority or
