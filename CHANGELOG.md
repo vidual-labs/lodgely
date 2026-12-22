@@ -72,6 +72,17 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **Overlapping fetches no longer write the same lead or the same ad spend
+  twice.** A manual "Fetch" or "Fetch data now" click during the scheduled
+  run could import a lead twice, or count a day's spend twice for the
+  default ad connector. New unique indexes stop the second write, and the
+  importers then reuse the row the other fetch wrote. The upgrade migration
+  first cleans up existing doubles: a repeated external id is cleared on
+  all but the oldest lead (the leads stay), and a repeated spend or
+  creative row keeps only its newest copy. If you have OpenFlow leads from
+  before v0.59.0, run `lodgely:openflow:rescope-ids` after upgrading, as
+  before.
+
 - **Less personal data reaches the AI provider.** Lead qualification and
   automatic ranking now replace email addresses, phone numbers and the
   lead's name wherever they appear in the message or any other free text,

@@ -9,6 +9,7 @@ use App\Models\Lead;
 use App\Models\LeadEvent;
 use App\Models\Tenant;
 use App\Support\Audit\AuditLogger;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -98,6 +99,29 @@ class LeadIngestor
         $status = $this->coerceStatus($payload['status'] ?? null);
         $priority = $this->coercePriority($payload['priority'] ?? null);
 
+        // Two fetches of the same source can overlap (the hourly run and a
+        // manual "Fetch" click) and both pass the lookup above. The partial
+        // unique index on (tenant_id, source, external_id) then rejects the
+        // second insert, and the lead the first fetch wrote is returned as
+        // "already ingested", exactly as if the lookup had found it.
+        try {
+            return $this->create(
+                $payload, $import, $tenantId, $emailNormalized, $phoneNormalized,
+                $existingMatchId, $retentionUntil, $status, $priority, $actorId,
+            );
+        } catch (UniqueConstraintViolationException $e) {
+            $existingId = $externalId !== ''
+                ? $this->duplicates->findByExternalId($tenantId, $payload['source'], $externalId)
+                : null;
+
+            return $existingId !== null ? Lead::withTrashed()->findOrFail($existingId) : throw $e;
+        }
+    }
+
+    private function create(
+        array $payload, ?Import $import, int $tenantId, ?string $emailNormalized, ?string $phoneNormalized,
+        ?int $existingMatchId, mixed $retentionUntil, string $status, string $priority, ?int $actorId,
+    ): Lead {
         return DB::transaction(function () use (
             $payload, $import, $tenantId, $emailNormalized, $phoneNormalized,
             $existingMatchId, $retentionUntil, $status, $priority, $actorId
