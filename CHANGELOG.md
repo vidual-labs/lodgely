@@ -72,6 +72,15 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **Less personal data reaches the AI provider.** Lead qualification and
+  automatic ranking now replace email addresses, phone numbers and the
+  lead's name wherever they appear in the message or any other free text,
+  however long it is. Form answers whose question asks for a name, contact
+  details, an address, a ZIP code or a birth date (English or German
+  wording) are left out entirely. Before, such answers and anything inside
+  the message went to the provider as written. Answers to a "company name"
+  question are now left out too.
+
 - **Duplicates now only match leads of the same client.** A person who
   enquires with two clients is a genuine lead for each; before, the second
   client's lead was marked Duplicate and dropped out of that client's
