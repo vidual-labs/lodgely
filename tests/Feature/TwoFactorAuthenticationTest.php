@@ -253,15 +253,23 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->assertFalse($user->fresh()->hasTwoFactorEnabled());
     }
 
-    public function test_clients_cannot_enrol(): void
+    public function test_clients_can_enrol_and_are_then_challenged_at_login(): void
     {
         $client = $this->makeUser('client');
 
-        $this->actingAs($client)
-            ->post('/profile/two-factor', ['password' => 'correct-horse-battery-staple'])
-            ->assertForbidden();
+        $this->actingAs($client)->get('/profile')->assertOk()->assertSee(__('Set up two-factor authentication'));
 
-        $this->get('/profile')->assertOk()->assertDontSee(__('Set up two-factor authentication'));
+        $this->post('/profile/two-factor', ['password' => 'correct-horse-battery-staple'])
+            ->assertRedirect(route('profile'));
+        $client->refresh();
+
+        $this->post('/profile/two-factor/confirm', ['code' => $this->currentCode($client->two_factor_secret)])
+            ->assertRedirect(route('profile'));
+        $this->assertTrue($client->fresh()->hasTwoFactorEnabled());
+
+        auth()->logout();
+        $this->loginWithPassword()->assertRedirect(route('two-factor.challenge'));
+        $this->assertGuest();
     }
 
     public function test_disabling_needs_password_and_a_code(): void

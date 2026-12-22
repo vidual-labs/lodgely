@@ -91,7 +91,7 @@ Beyond the lead inbox, these are all live — don't treat them as greenfield:
   inbox. Its CSS/JS are inline on purpose (no Vite/Tailwind dependency, no
   third-party assets — see the Tailwind-bundle gotcha below), and it links to
   vidual via `config('lodgely.brand.vidual_url')`.
-- **Auth hardening** — optional TOTP 2FA for operators
+- **Auth hardening** — optional TOTP 2FA for every account (operators and clients)
   (`app/Support/TwoFactor/`, `TwoFactorController` for the profile card,
   `TwoFactorChallengeController` for the login step). `LoginController` only
   *validates* the password for a 2FA user, parks the id in the session, and

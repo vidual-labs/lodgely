@@ -6,6 +6,15 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ## [Unreleased]
 
+### Added
+
+- **Client accounts can turn on two-factor authentication.** The profile
+  page's authenticator-app setup was operator-only; clients see and export
+  their leads' personal data too, so they now get the same optional 2FA.
+- **Sign-in now has an hourly limit per account.** On top of 5 attempts a
+  minute, an account allows 20 sign-in attempts an hour, so a slow guesser
+  can no longer try about 7,200 passwords a day.
+
 ### Changed
 
 - **lodgely is now licensed under the PolyForm Noncommercial License 1.0.0**

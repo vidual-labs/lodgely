@@ -74,6 +74,35 @@ class AuthRateLimitTest extends TestCase
         $response->assertStatus(429);
     }
 
+    public function test_login_has_an_hourly_cap_per_account(): void
+    {
+        $this->makeUser();
+
+        // Stay under the per-minute bucket: 4 guesses a minute for 5 minutes.
+        for ($minute = 0; $minute < 5; $minute++) {
+            for ($i = 1; $i <= 4; $i++) {
+                $this->post('/login', [
+                    'email' => 'victim@example.com',
+                    'password' => "wrong-{$minute}-{$i}",
+                ], ['X-Forwarded-For' => "203.0.113.{$minute}{$i}"])->assertStatus(302);
+            }
+            $this->travel(61)->seconds();
+        }
+
+        // The 21st attempt within the hour is refused, even with the right password.
+        $this->post('/login', [
+            'email' => 'victim@example.com',
+            'password' => 'correct-horse-battery-staple',
+        ], ['X-Forwarded-For' => '198.51.100.7'])->assertStatus(429);
+        $this->assertGuest();
+
+        $this->travel(1)->hours();
+        $this->post('/login', [
+            'email' => 'victim@example.com',
+            'password' => 'correct-horse-battery-staple',
+        ], ['X-Forwarded-For' => '198.51.100.7'])->assertRedirect(route('inbox'));
+    }
+
     public function test_throttling_one_account_does_not_lock_out_another(): void
     {
         $this->makeUser();

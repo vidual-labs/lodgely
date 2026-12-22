@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.4+">
   <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12">
   <img src="https://img.shields.io/badge/Livewire-3.x-FB70A9?logo=livewire&logoColor=white" alt="Livewire 3">
-  <img src="https://img.shields.io/badge/version-0.65.0-6366F1" alt="Version 0.65.0">
+  <img src="https://img.shields.io/badge/version-0.66.0-6366F1" alt="Version 0.66.0">
   <a href="https://github.com/vidual-labs/lodgely/stargazers"><img src="https://img.shields.io/github/stars/vidual-labs/lodgely?style=social" alt="GitHub Stars"></a>
 </p>
 
@@ -139,7 +139,7 @@ cases and gotchas — lives in **[docs/FEATURES.md](docs/FEATURES.md)**.
 - 🏷️ Client type presets (B2B / Jobs / B2C / Individual intent) — swaps the word "Lead" for "Applicant", "Prospect" or "Inquiry" on that client's own inbox, since not every client is sourcing B2B sales leads. Also relabels a handful of outcome statuses that read oddly outside B2B sales (Jobs: "Offer sent"/"Successful"/"Declined" → "Invited"/"Hired"/"Rejected"; Individual intent: "Successful" → "Enrolled") — most statuses stay as-is. Jobs clients also get quick-note phrases with their status words ("Rejected — price", "Hired — signed"). Set per client user in `/users`; defaults to B2B (unchanged wording) when not set. Free-form label editing is not offered — presets only.
 - 👤 Per-user profile page (name, email, password, language, theme).
 - 🔑 Public password-recovery flow, enumeration-safe. Reset links are always built from `APP_URL`.
-- 🛡️ Optional two-factor authentication (TOTP authenticator app + single-use recovery codes) for operators, set up from the profile page. Lost both? `lodgely:user:2fa-reset <email>` on the server.
+- 🛡️ Optional two-factor authentication (TOTP authenticator app + single-use recovery codes) for every account, operators and clients, set up from the profile page. Sign-in is throttled per account (5 attempts a minute, 20 an hour). Lost both? `lodgely:user:2fa-reset <email>` on the server.
 
 **Reporting & AI**
 
@@ -293,6 +293,8 @@ Also on a public install:
 - **Turn on two-factor authentication** for every operator account
   (Profile → Two-factor authentication). It is optional, but an operator
   login reaches every lead, every integration credential and the backups.
+  Client accounts can turn it on too, and should: they see and export
+  their leads' personal data.
 - **Rebuild the image** (`docker compose build`) after upgrading, so the
   production PHP defaults in `docker/php/conf.d/` (`expose_php` and
   `display_errors` off) are baked in.
