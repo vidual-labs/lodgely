@@ -63,6 +63,16 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ### Fixed
 
+- **Duplicates now only match leads of the same client.** A person who
+  enquires with two clients is a genuine lead for each; before, the second
+  client's lead was marked Duplicate and dropped out of that client's
+  reporting and the vigilo feed. Leads without a client only match each
+  other. Existing duplicate marks stay until an operator re-checks them.
+- **Re-checking a duplicate now updates its status too.** A lead that no
+  longer matches anything goes from Duplicate back to New, and a New lead
+  that now matches becomes Duplicate. Any status someone has worked on stays
+  as it is. The change is logged as a status change.
+
 - **A hidden filter dropdown no longer filters the inbox.** When a default
   view, a saved view or a link sets Status, Priority or Outreach while that
   dropdown is turned off in Filter options, the value is now ignored. Before,

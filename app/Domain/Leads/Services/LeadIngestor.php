@@ -78,7 +78,12 @@ class LeadIngestor
         $emailNormalized = $this->normalizer->normalizeEmail($payload['email'] ?? null);
         $phoneNormalized = $this->normalizer->normalizePhone($payload['phone'] ?? null);
 
-        $existingMatchId = $this->duplicates->findMatch($tenantId, $emailNormalized, $phoneNormalized);
+        $existingMatchId = $this->duplicates->findMatch(
+            $tenantId,
+            $this->normalizer->normalizeText($payload['client_name'] ?? null),
+            $emailNormalized,
+            $phoneNormalized,
+        );
 
         $retentionDays = config('lodgely.compliance.default_retention_days');
         $retentionUntil = $retentionDays ? now()->addDays((int) $retentionDays) : null;

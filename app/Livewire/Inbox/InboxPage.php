@@ -243,11 +243,18 @@ class InboxPage extends Component
         abort_unless(auth()->user()?->isOperator(), 403);
 
         $lead = $this->guardedLead($leadId);
+        $previousStatus = $lead->status;
         if ($detector->reconcile($lead)) {
             $audit->record($lead, 'lead.duplicate_reconciled', [
                 'duplicate_flag' => $lead->duplicate_flag,
                 'duplicate_of' => $lead->duplicate_of_id,
             ]);
+            if ($lead->status !== $previousStatus) {
+                $audit->record($lead, 'lead.status_changed', [
+                    'from' => $previousStatus?->value,
+                    'to' => $lead->status?->value,
+                ]);
+            }
         }
     }
 
