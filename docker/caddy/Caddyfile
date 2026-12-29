@@ -4,6 +4,15 @@
 # Production: replace `:80` with your real hostname (e.g. leads.example.com)
 # and Caddy will obtain a Let's Encrypt cert automatically.
 
+{
+    # Behind a reverse proxy or tunnel on this host, keep its X-Forwarded-*
+    # headers. Without this Caddy replaces them, and the app thinks every
+    # request arrived over plain HTTP (no HSTS) from the proxy's address.
+    servers {
+        trusted_proxies static private_ranges
+    }
+}
+
 :80 {
     root * /app/public
     encode zstd gzip

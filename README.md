@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.4+">
   <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12">
   <img src="https://img.shields.io/badge/Livewire-3.x-FB70A9?logo=livewire&logoColor=white" alt="Livewire 3">
-  <img src="https://img.shields.io/badge/version-0.66.3-6366F1" alt="Version 0.66.3">
+  <img src="https://img.shields.io/badge/version-0.67.0-6366F1" alt="Version 0.67.0">
   <a href="https://github.com/vidual-labs/lodgely/stargazers"><img src="https://img.shields.io/github/stars/vidual-labs/lodgely?style=social" alt="GitHub Stars"></a>
 </p>
 
@@ -206,7 +206,7 @@ Open `.env` and set at minimum:
 |-----|-------------|
 | `APP_URL` | Your public URL, e.g. `https://lodgely.example.com` |
 | `DB_PASSWORD` | A strong password (must match across all `DB_*` vars) |
-| `LODGELY_HTTP_PORT` | Host port for HTTP (default `8080`); change if that port is taken |
+| `LODGELY_HTTP_PORT` | Host port for HTTP (default `8080`); change if that port is taken. `127.0.0.1:8080` publishes it on this machine only |
 | `SESSION_SECURE_COOKIE` | `true` if serving over HTTPS, `false` for plain HTTP |
 | `SESSION_DRIVER` | `file` is simplest; `database` works but requires the DB to be up first |
 
@@ -230,7 +230,7 @@ docker compose exec app chown -R www-data:www-data storage bootstrap/cache
 # 4. First-time bootstrap
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate --seed
+docker compose exec app php artisan migrate --seed   # demo data; for real use see below
 docker compose exec app npm ci
 docker compose exec app npm run build
 ```
@@ -243,9 +243,11 @@ Then open your `APP_URL` and sign in with one of the seeded accounts:
 | client   | `client.northwind@example.com` | `password` | leads with `client_name = Northwind Studio` |
 | client   | `client.acme@example.com`    | `password` | leads with `client_name = Acme Wellness`    |
 
-> 🔒 **Change these before going live.** The seeded accounts exist so
-> you can take lodgely for a spin — they should be removed or rotated
-> on any real deployment.
+> 🔒 **These logins are for trying lodgely out only.** With
+> `APP_ENV=production` or an `https://` `APP_URL`, `--seed` creates no demo
+> accounts; create your own login with the command below. Installed earlier?
+> `php artisan lodgely:security:check` tells you whether a demo login still
+> works, and `--disable-demo-logins` turns those off.
 
 To create a fresh user:
 
@@ -290,6 +292,11 @@ wants a few of them changed:
 
 Also on a public install:
 
+- **Run `docker compose exec app php artisan lodgely:security:check`.** It
+  lists active demo logins and unsafe settings.
+- **Behind a proxy or tunnel on the same host, publish the ports on loopback
+  only** (`LODGELY_HTTP_PORT=127.0.0.1:8080`,
+  `LODGELY_HTTPS_PORT=127.0.0.1:8443`), so nobody can bypass it.
 - **Turn on two-factor authentication** for every operator account
   (Profile → Two-factor authentication). It is optional, but an operator
   login reaches every lead, every integration credential and the backups.

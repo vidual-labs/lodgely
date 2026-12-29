@@ -11,8 +11,10 @@ use App\Models\Lead;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\UserLeadScope;
+use App\Support\Deployment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * Loads and unloads the canonical demo dataset (the same content the
@@ -41,7 +43,25 @@ class DemoDataManager
 
     public const DEMO_OPERATOR_EMAIL = 'operator@example.com';
 
+    /** Published in the README, so it must never open a public install. */
+    public const DEMO_PASSWORD = 'password';
+
     public function __construct(private readonly DuplicateDetector $detector) {}
+
+    /** @return list<string> */
+    public static function demoEmails(): array
+    {
+        return [self::DEMO_OPERATOR_EMAIL, ...self::DEMO_CLIENT_EMAILS];
+    }
+
+    /**
+     * On a public install the demo accounts get a random password nobody
+     * knows; an operator can set one on the Users page.
+     */
+    private static function demoPasswordHash(): string
+    {
+        return Hash::make(Deployment::isPublic() ? Str::random(40) : self::DEMO_PASSWORD);
+    }
 
     /**
      * @return array{loaded: bool, demo_leads: int, demo_users: int, has_import: bool, ad_metrics: int, ad_metrics_removable: bool}
@@ -110,11 +130,12 @@ class DemoDataManager
             $createdUsers = 0;
 
             $operator = User::where('email', self::DEMO_OPERATOR_EMAIL)->first();
-            if (! $operator) {
+            // A public install already has a real operator: the one loading this.
+            if (! $operator && ! Deployment::isPublic()) {
                 User::create([
                     'name' => 'Demo Operator',
                     'email' => self::DEMO_OPERATOR_EMAIL,
-                    'password' => Hash::make('password'),
+                    'password' => self::demoPasswordHash(),
                     'role' => 'operator',
                     'is_active' => true,
                 ]);
@@ -290,7 +311,7 @@ class DemoDataManager
             $user = User::create([
                 'name' => $name,
                 'email' => $email,
-                'password' => Hash::make('password'),
+                'password' => self::demoPasswordHash(),
                 'role' => 'client',
                 'is_active' => true,
             ]);

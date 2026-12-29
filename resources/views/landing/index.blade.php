@@ -320,7 +320,7 @@
                     </li>
                     <li class="reveal" style="--d: 280ms">
                         <h3>Bootstrap &amp; sign in</h3>
-                        <p>Migrate, seed, build assets — then sign in and swap the seeded demo accounts for real ones before going live.</p>
+                        <p>Migrate, seed, build assets — then sign in. On a public install, create your own login instead of the demo accounts.</p>
                     </li>
                 </ol>
                 <p class="note reveal" style="--d: 340ms">

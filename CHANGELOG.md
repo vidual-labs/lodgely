@@ -6,8 +6,25 @@ semantic-ish versioning once a 1.0 is tagged.
 
 ## [Unreleased]
 
+### Security
+
+- **`migrate --seed` creates no demo accounts on a public install**
+  (`APP_ENV=production` or an `https://` `APP_URL`). Settings → Demo data
+  gives its client logins a random password there.
+- **The session cookie is `Secure` on every HTTPS request**, even when
+  `APP_URL` is wrong. `SESSION_SECURE_COOKIE` still overrides it.
+- **HSTS works behind a reverse proxy or tunnel.** The bundled Caddy replaced
+  the proxy's `X-Forwarded-*` headers, so lodgely took every request for plain
+  HTTP and logged the proxy's address. It now keeps those headers when they
+  come from a private address.
+- **Dependencies updated**, including Laravel 12.78 and Livewire 3.8.15, for
+  published security advisories.
+
 ### Added
 
+- **`lodgely:security:check`** lists demo logins that still use the published
+  password and unsafe settings. `--disable-demo-logins` deactivates those
+  logins, unless that would leave no active operator.
 - **Client accounts can turn on two-factor authentication.** The profile
   page's authenticator-app setup was operator-only; clients see and export
   their leads' personal data too, so they now get the same optional 2FA.

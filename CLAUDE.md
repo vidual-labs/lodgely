@@ -365,6 +365,7 @@ docker compose exec app php artisan lodgely:import:email-mock --count=5
 docker compose exec app php artisan lodgely:import:meta-mock --count=6 # Meta Lead Ads demo data
 docker compose exec app php artisan lodgely:leads:purge --dry-run      # GDPR cleanup, preview only
 docker compose exec app php artisan lodgely:user:2fa-reset user@example.com # lost authenticator + recovery codes
+docker compose exec app php artisan lodgely:security:check             # demo logins + unsafe settings
 
 # Recurring source / reporting pulls (also wired into the scheduler in routes/console.php)
 docker compose exec app php artisan lodgely:google-sheets:fetch        # pull due Google Sheet sources
