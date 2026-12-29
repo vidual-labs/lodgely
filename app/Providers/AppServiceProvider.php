@@ -29,6 +29,7 @@ use App\Importers\Openflow\OpenflowLeadSource;
 use App\Models\ApiToken;
 use App\Models\MailSetting;
 use App\Models\WebhookEndpoint;
+use App\Support\Deployment;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -273,12 +274,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private function warnAboutInsecureProductionConfig(): void
     {
-        // An https:// APP_URL means a real deployment even when APP_ENV was
-        // left at the docker-compose default of "local".
-        $publiclyDeployed = $this->app->environment('production')
-            || str_starts_with((string) config('app.url'), 'https://');
-
-        if (! $publiclyDeployed || $this->app->runningInConsole()) {
+        if (! Deployment::isPublic() || $this->app->runningInConsole()) {
             return;
         }
 
@@ -295,7 +291,7 @@ class AppServiceProvider extends ServiceProvider
             ]);
         }
 
-        if (! config('session.secure')) {
+        if (config('session.secure') === false) {
             Log::warning('lodgely.security.insecure_session_cookie', [
                 'hint' => 'Set SESSION_SECURE_COOKIE=true when serving over HTTPS so session cookies are not sent over plain HTTP.',
             ]);

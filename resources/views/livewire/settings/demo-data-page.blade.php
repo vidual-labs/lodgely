@@ -49,8 +49,12 @@
             <li>{{ __('~60 neutral demo leads spread across sources, statuses and priorities') }}</li>
             <li>{{ __('12 Meta Lead Ads leads (6 for Northwind Studio, 6 for Acme Wellness) with realistic ad / adset / form attribution') }}</li>
             <li>{{ __('A pair of clear duplicates so the duplicate-detection UI is visible out of the box') }}</li>
-            <li>{{ __('Two scoped client logins: client.northwind@example.com and client.acme@example.com (password: password)') }}</li>
-            <li>{{ __('A demo operator login if it does not exist yet: operator@example.com (password: password)') }}</li>
+            @if(\App\Support\Deployment::isPublic())
+                <li>{{ __('Two scoped client logins: client.northwind@example.com and client.acme@example.com, each with a random password. Set one on the Users page to use them.') }}</li>
+            @else
+                <li>{{ __('Two scoped client logins: client.northwind@example.com and client.acme@example.com (password: password)') }}</li>
+                <li>{{ __('A demo operator login if it does not exist yet: operator@example.com (password: password)') }}</li>
+            @endif
         </ul>
 
         <p class="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">

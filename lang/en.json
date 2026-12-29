@@ -495,5 +495,6 @@
     "Forms load but no leads arrive? Check Meta Business Settings → Integrations → Leads Access: the user behind the access token must be allowed to retrieve leads for this page.": "Forms load but no leads arrive? Check Meta Business Settings → Integrations → Leads Access: the user behind the access token must be allowed to retrieve leads for this page.",
     "first — the access token needs the leads_retrieval, pages_manage_ads, pages_read_engagement and pages_show_list permissions and access to the Facebook Page that owns your lead forms.": "first — the access token needs the leads_retrieval, pages_manage_ads, pages_read_engagement and pages_show_list permissions and access to the Facebook Page that owns your lead forms.",
     "Meta is not connected yet.": "Meta is not connected yet.",
-    "Connect Meta under Settings → Ad platforms": "Connect Meta under Settings → Ad platforms"
+    "Connect Meta under Settings → Ad platforms": "Connect Meta under Settings → Ad platforms",
+    "Two scoped client logins: client.northwind@example.com and client.acme@example.com, each with a random password. Set one on the Users page to use them.": "Two scoped client logins: client.northwind@example.com and client.acme@example.com, each with a random password. Set one on the Users page to use them."
 }
